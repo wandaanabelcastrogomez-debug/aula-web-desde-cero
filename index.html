@@ -1,0 +1,2199 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Aula Web desde cero</title>
+<meta name="claude:search" content="Aplicación para aprender diseño web desde cero en español. Dieciséis lecciones de HTML, CSS y JavaScript con explicaciones, un editor de código en vivo con vista previa, retos prácticos y preguntas de repaso. Parecido a un curso interactivo o a un playground de código.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: barra lateral de lecciones + columna de lectura; debajo, un "laboratorio" con editor y navegador simulado */
+:root {
+  --bg: #F3F5F9;
+  --surface: #FFFFFF;
+  --ink: #141823;
+  --muted: #5A6375;
+  --line: #DCE1EA;
+  --accent: #2445E8;
+  --accent-soft: #E6EBFF;
+  --html: #C2410C;
+  --css: #1D6FD1;
+  --js: #A07800;
+  --ok: #18794E;
+  --ok-soft: #DDF3E6;
+  --bad: #C4302B;
+  --bad-soft: #FBE3E2;
+  --code-bg: #161A24;
+  --code-ink: #E3E7F0;
+  --code-muted: #8790A3;
+  --chrome: #E9ECF2;
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E1117; --surface: #161A22; --ink: #E6E9F0; --muted: #9AA3B4; --line: #2A303C;
+    --accent: #8197FF; --accent-soft: #1E2645; --html: #FB8A55; --css: #6AAEFF; --js: #E8C34A;
+    --ok: #4CC98A; --ok-soft: #14301F; --bad: #FF7B74; --bad-soft: #3A1B1A;
+    --code-bg: #0A0C11; --code-ink: #E3E7F0; --code-muted: #7D8699; --chrome: #20252F;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E1117; --surface: #161A22; --ink: #E6E9F0; --muted: #9AA3B4; --line: #2A303C;
+  --accent: #8197FF; --accent-soft: #1E2645; --html: #FB8A55; --css: #6AAEFF; --js: #E8C34A;
+  --ok: #4CC98A; --ok-soft: #14301F; --bad: #FF7B74; --bad-soft: #3A1B1A;
+  --code-bg: #0A0C11; --code-ink: #E3E7F0; --code-muted: #7D8699; --chrome: #20252F;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { background: var(--bg); color: var(--ink); }
+body { font-family: var(--f-body); font-size: 16px; line-height: 1.6; }
+button { font: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.app { display: grid; grid-template-columns: 290px minmax(0, 1fr); min-height: 100vh; }
+
+/* ---------- Barra lateral ---------- */
+.side {
+  position: sticky; top: env(safe-area-inset-top, 0px); align-self: start;
+  height: 100vh; overflow-y: auto;
+  border-right: 1px solid var(--line); background: var(--surface);
+  padding-block: 24px 32px; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: 20px;
+  display: flex; flex-direction: column; gap: 22px;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-mark {
+  width: 36px; height: 36px; border-radius: 9px; background: var(--ink); color: var(--bg);
+  display: grid; place-items: center; font-family: var(--f-mono); font-weight: 500; font-size: 14px;
+}
+.brand h1 { font-family: var(--f-display); font-size: 21px; line-height: 1.1; margin: 0; font-weight: 800; letter-spacing: -0.01em; }
+.brand small { display: block; color: var(--muted); font-size: 12.5px; }
+.progress { display: grid; gap: 6px; }
+.progress-top { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bar { height: 6px; background: var(--line); border-radius: 99px; overflow: hidden; }
+.bar span { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 99px; transition: width .4s ease; }
+.menu-toggle { display: none; }
+nav.lessons { display: grid; gap: 18px; }
+.mod-title {
+  font-size: 11.5px; letter-spacing: .09em; text-transform: uppercase; font-weight: 600;
+  color: var(--muted); margin: 0 0 6px; display: flex; align-items: center; gap: 8px;
+}
+.mod-title::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--mc, var(--accent)); }
+.lesson-link {
+  display: grid; grid-template-columns: 26px 1fr 18px; align-items: center; gap: 8px;
+  width: 100%; text-align: left; border: 0; background: transparent; color: var(--ink);
+  padding: 7px 8px; border-radius: 8px; cursor: pointer; font-size: 14.5px; line-height: 1.3;
+}
+.lesson-link:hover { background: var(--bg); }
+.lesson-link[aria-current="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.lesson-link .num { font-family: var(--f-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.lesson-link .check { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--line); display: grid; place-items: center; }
+.lesson-link.done .check { background: var(--ok); border-color: var(--ok); }
+.lesson-link.done .check::after { content: ""; width: 7px; height: 4px; border-left: 2px solid var(--surface); border-bottom: 2px solid var(--surface); transform: rotate(-45deg) translate(1px,-1px); }
+
+/* ---------- Contenido ---------- */
+main { min-width: 0; padding-block: 40px 80px; padding-left: clamp(16px, 4vw, 56px); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 40px; }
+.lesson-head { display: grid; gap: 12px; max-width: 72ch; }
+.eyebrow { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.tag {
+  font-family: var(--f-mono); font-size: 12px; padding: 2px 8px; border-radius: 6px;
+  border: 1px solid currentColor; color: var(--mc, var(--accent));
+}
+.lesson-head h2 {
+  font-family: var(--f-display); font-weight: 800; font-size: clamp(32px, 4.6vw, 52px);
+  line-height: 1.02; letter-spacing: -0.025em; margin: 0; text-wrap: balance;
+}
+.lesson-head .lead { font-size: 19px; color: var(--muted); margin: 0; max-width: 62ch; }
+
+.theory { max-width: 70ch; display: grid; gap: 4px; }
+.theory h3 { font-family: var(--f-display); font-size: 24px; font-weight: 700; letter-spacing: -0.01em; margin: 26px 0 4px; text-wrap: balance; }
+.theory p { margin: 6px 0; }
+.theory ul, .theory ol { margin: 6px 0; padding-left: 22px; display: grid; gap: 4px; }
+.theory code { font-family: var(--f-mono); font-size: 0.88em; background: var(--accent-soft); color: var(--ink); padding: 1px 5px; border-radius: 4px; }
+.snip { margin: 12px 0; border-radius: 10px; overflow: hidden; background: var(--code-bg); }
+.snip figcaption { font-family: var(--f-mono); font-size: 12px; color: var(--code-muted); padding: 8px 14px; border-bottom: 1px solid #ffffff14; }
+.snip pre { margin: 0; padding: 14px 16px; overflow-x: auto; }
+.snip pre code { background: none; color: var(--code-ink); padding: 0; font-size: 13.5px; line-height: 1.65; }
+.analogy { border-left: 3px solid var(--mc, var(--accent)); padding: 4px 0 4px 16px; margin: 12px 0; color: var(--ink); }
+.analogy strong { color: var(--mc, var(--accent)); }
+.tbl-wrap { overflow-x: auto; margin: 12px 0; }
+.theory table { border-collapse: collapse; font-size: 14.5px; min-width: 460px; width: 100%; }
+.theory th, .theory td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.theory th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+
+/* Diagrama del modelo de caja */
+.boxmodel { margin: 14px 0; font-family: var(--f-mono); font-size: 12px; text-align: center; max-width: 460px; }
+.boxmodel div { padding: 22px 18px 14px; position: relative; border-radius: 6px; }
+.boxmodel span { position: absolute; top: 4px; left: 10px; }
+.bm-margin { background: #F59E0B26; border: 1px dashed #F59E0B; }
+.bm-border { background: #E1460E30; }
+.bm-padding { background: #16A34A26; }
+.bm-content { background: #2445E833; padding: 18px !important; }
+.boxmodel .bm-content span { position: static; }
+
+/* Puntos clave */
+.keys { max-width: 70ch; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; }
+.keys h3 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
+.keys ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.keys li { display: grid; grid-template-columns: 18px 1fr; gap: 8px; }
+.keys li::before { content: "→"; color: var(--mc, var(--accent)); font-weight: 600; }
+.keys code { font-family: var(--f-mono); font-size: 0.88em; background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; }
+
+/* ---------- Laboratorio ---------- */
+.lab { display: grid; gap: 14px; }
+.lab-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px; }
+.lab-head h3 { font-family: var(--f-display); font-size: 28px; margin: 0; letter-spacing: -0.015em; }
+.lab-head p { margin: 2px 0 0; color: var(--muted); font-size: 14.5px; }
+.lab-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+.pane { min-width: 0; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; border: 1px solid var(--line); }
+.editor { background: var(--code-bg); border-color: transparent; }
+.pane-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px 8px 14px; flex-wrap: wrap; }
+.editor .pane-bar { border-bottom: 1px solid #ffffff14; }
+.file { font-family: var(--f-mono); font-size: 12.5px; color: var(--code-ink); display: flex; align-items: center; gap: 8px; }
+.file::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--html); }
+.tools { display: flex; gap: 6px; flex-wrap: wrap; }
+.tbtn {
+  border: 1px solid #ffffff22; background: transparent; color: var(--code-ink);
+  font-size: 12.5px; padding: 5px 10px; border-radius: 7px; cursor: pointer;
+}
+.tbtn:hover { background: #ffffff12; }
+.tbtn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+textarea#code {
+  flex: 1; min-height: 440px; width: 100%; resize: vertical; border: 0; outline: none;
+  background: var(--code-bg); color: var(--code-ink); font-family: var(--f-mono); font-size: 13.5px; line-height: 1.65;
+  padding: 14px 16px; tab-size: 2; white-space: pre; overflow: auto;
+}
+textarea#code:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+.browser { background: var(--surface); }
+.browser .pane-bar { background: var(--chrome); border-bottom: 1px solid var(--line); }
+.dots { display: flex; gap: 6px; }
+.dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+.url { flex: 1; min-width: 120px; font-family: var(--f-mono); font-size: 12px; color: var(--muted); background: var(--surface); border-radius: 6px; padding: 4px 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sizes { display: flex; gap: 2px; background: var(--surface); border-radius: 7px; padding: 2px; }
+.sizes button { border: 0; background: transparent; color: var(--muted); font-size: 12px; padding: 3px 8px; border-radius: 5px; cursor: pointer; }
+.sizes button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.stage { flex: 1; background: repeating-linear-gradient(45deg, var(--bg) 0 8px, var(--chrome) 8px 9px); display: flex; justify-content: center; overflow-x: auto; }
+.stage iframe { width: 100%; max-width: 100%; height: 100%; min-height: 440px; border: 0; background: #fff; transition: width .25s ease; }
+.stage.narrow iframe { width: 375px; flex: none; }
+.stage.mid iframe { width: 768px; flex: none; }
+.hint { font-size: 13px; color: var(--muted); }
+
+.challenge { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+.challenge .badge { font-family: var(--f-mono); font-size: 12px; background: var(--mc, var(--accent)); color: var(--surface); padding: 3px 9px; border-radius: 6px; font-weight: 500; }
+.challenge p { margin: 0; }
+.challenge ol { margin: 6px 0 0; padding-left: 20px; }
+.challenge code { font-family: var(--f-mono); font-size: 0.88em; background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; }
+
+/* ---------- Repaso ---------- */
+.quiz { max-width: 72ch; display: grid; gap: 12px; }
+.quiz h3 { font-family: var(--f-display); font-size: 24px; margin: 0; }
+.quiz .q { margin: 0; font-weight: 500; }
+.opts { display: grid; gap: 8px; }
+.opt { text-align: left; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 10px; padding: 11px 14px; cursor: pointer; font-size: 15px; display: grid; grid-template-columns: 26px 1fr; gap: 8px; align-items: baseline; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt .l { font-family: var(--f-mono); color: var(--muted); font-size: 13px; }
+.opt.right { border-color: var(--ok); background: var(--ok-soft); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.opt:disabled { cursor: default; }
+.why { padding: 12px 14px; border-radius: 10px; background: var(--accent-soft); font-size: 15px; }
+.why strong { display: block; }
+
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid var(--line); padding-top: 24px; }
+.btn { border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 10px 16px; border-radius: 10px; cursor: pointer; font-weight: 500; font-size: 15px; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn.donebtn[aria-pressed="true"] { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+.btn:disabled { opacity: .4; cursor: default; }
+.foot .mid { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.toast { position: fixed; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%) translateY(20px); background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 9px; font-size: 14px; opacity: 0; pointer-events: none; transition: all .2s ease; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 1180px) {
+  .lab-grid { grid-template-columns: minmax(0, 1fr); }
+  textarea#code { min-height: 360px; }
+}
+@media (max-width: 860px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .side { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); padding-block: 16px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); gap: 14px; }
+  .menu-toggle { display: block; }
+  nav.lessons { display: none; }
+  .side.open nav.lessons { display: grid; }
+  main { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-top: 28px; }
+  .stage.mid iframe { width: 100%; flex: 1; }
+  .challenge { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<div class="app">
+  <aside class="side" id="side">
+    <div class="brand">
+      <div class="brand-mark">&lt;/&gt;</div>
+      <div><h1>Aula Web</h1><small>Diseño web desde cero</small></div>
+    </div>
+    <div class="progress">
+      <div class="progress-top"><span>Tu progreso</span><span id="progText">0 de 16</span></div>
+      <div class="bar"><span id="progBar"></span></div>
+    </div>
+    <button class="btn menu-toggle" id="menuToggle" aria-expanded="false">Ver todas las lecciones</button>
+    <nav class="lessons" id="nav" aria-label="Lecciones"></nav>
+  </aside>
+
+  <main>
+    <div class="wrap" id="lesson"></div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ===== Utilidades para escribir código dentro de la teoría ===== */
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const c = (s, label) => '<figure class="snip">' + (label ? '<figcaption>' + label + '</figcaption>' : '') + '<pre><code>' + esc(s.trim()) + '</code></pre></figure>';
+const k = s => '<code>' + esc(s) + '</code>';
+
+const MODS = {
+  base: { name: 'Fundamentos', color: 'var(--accent)', file: 'index.html' },
+  html: { name: 'HTML · estructura', color: 'var(--html)', file: 'index.html' },
+  css:  { name: 'CSS · estilo', color: 'var(--css)', file: 'index.html  ·  estilos dentro de <style>' },
+  js:   { name: 'JavaScript · interacción', color: 'var(--js)', file: 'index.html  ·  código dentro de <script>' },
+  proy: { name: 'Proyecto final', color: 'var(--ok)', file: 'index.html' }
+};
+
+/* ===== Las 16 lecciones ===== */
+const LESSONS = [
+/* ---------------- 1 ---------------- */
+{
+  mod: 'base', time: '10 min',
+  title: 'Cómo funciona una página web',
+  lead: 'Antes de escribir código conviene entender qué pasa cuando abres una web. Spoiler: todo se reduce a tres lenguajes que trabajan en equipo.',
+  theory: `
+<h3>Lo que pasa al escribir una dirección</h3>
+<p>Cuando escribes <code>www.ejemplo.com</code> en el navegador, ocurre esto:</p>
+<ol>
+  <li>Tu navegador (Chrome, Firefox, Safari…) le pide la página a un <strong>servidor</strong>, que es un ordenador conectado a internet que guarda los archivos del sitio.</li>
+  <li>El servidor responde enviando archivos de texto: uno <strong>HTML</strong>, uno o varios <strong>CSS</strong> y, a menudo, <strong>JavaScript</strong>, además de imágenes y fuentes.</li>
+  <li>El navegador lee esos archivos de arriba abajo y los convierte en la página que ves.</li>
+</ol>
+<p>Lo importante: una página web es <strong>solo texto</strong> que el navegador sabe interpretar. No necesitas programas caros; con un editor de texto y un navegador basta.</p>
+
+<h3>Los tres lenguajes</h3>
+<div class="analogy"><strong>Piensa en una casa.</strong> El HTML son las paredes y las habitaciones (la estructura). El CSS es la pintura, los muebles y la decoración (el aspecto). El JavaScript es la electricidad: los interruptores que hacen que las cosas reaccionen.</div>
+<div class="tbl-wrap"><table>
+  <thead><tr><th>Lenguaje</th><th>Para qué sirve</th><th>Ejemplo</th></tr></thead>
+  <tbody>
+    <tr><td><strong>HTML</strong></td><td>Dice <em>qué</em> hay en la página: títulos, párrafos, imágenes, botones.</td><td>${k('<h1>Hola</h1>')}</td></tr>
+    <tr><td><strong>CSS</strong></td><td>Dice <em>cómo se ve</em>: colores, tamaños, posiciones.</td><td>${k('h1 { color: blue; }')}</td></tr>
+    <tr><td><strong>JavaScript</strong></td><td>Dice <em>qué hace</em>: reacciona a clics, cambia contenido.</td><td>${k('alert("Hola")')}</td></tr>
+  </tbody>
+</table></div>
+
+<h3>Tus herramientas</h3>
+<ul>
+  <li><strong>Un editor de código.</strong> El más usado es Visual Studio Code (gratis). Aquí tienes uno integrado para practicar.</li>
+  <li><strong>Un navegador.</strong> Para ver el resultado.</li>
+  <li><strong>Las herramientas de desarrollo (DevTools).</strong> Pulsa <code>F12</code> en cualquier web para ver su código. Es la mejor forma de aprender de otros sitios.</li>
+</ul>
+<p>Para crear tu primera página en tu ordenador: crea un archivo llamado <code>index.html</code>, pega el código de abajo, guárdalo y ábrelo con doble clic. Ya tienes una web.</p>
+`,
+  keys: [
+    'Una web son archivos de texto que el navegador interpreta.',
+    '<strong>HTML</strong> = estructura, <strong>CSS</strong> = apariencia, <strong>JavaScript</strong> = comportamiento.',
+    'El archivo principal de un sitio suele llamarse <code>index.html</code>.',
+    'Pulsa <code>F12</code> en cualquier página para inspeccionar su código.'
+  ],
+  code: `<!-- HTML: la estructura -->
+<h1 id="titulo">¡Hola, web!</h1>
+<p>Esta página usa HTML, CSS y JavaScript.</p>
+<button id="boton">Haz clic aquí</button>
+
+<!-- CSS: la apariencia -->
+<style>
+  body {
+    font-family: system-ui, sans-serif;
+    padding: 24px;
+  }
+  h1 {
+    color: #2445e8;
+  }
+  button {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 8px;
+    background: #2445e8;
+    color: white;
+    cursor: pointer;
+  }
+</style>
+
+<!-- JavaScript: el comportamiento -->
+<script>
+  document.getElementById('boton').addEventListener('click', function () {
+    document.getElementById('titulo').textContent = '¡Lo lograste!';
+  });
+<\/script>`,
+  challenge: `<p>Modifica el ejemplo y observa cómo cambia la vista previa:</p>
+<ol><li>Cambia el texto del ${k('<h1>')} por tu nombre.</li>
+<li>Cambia el color ${k('#2445e8')} por ${k('tomato')} o ${k('green')}.</li>
+<li>Haz que al pulsar el botón aparezca otro mensaje.</li></ol>`,
+  quiz: { q: '¿Qué lenguaje se encarga de los colores y tamaños de una página?', opts: ['HTML', 'CSS', 'JavaScript'], a: 1,
+    why: 'CSS (Cascading Style Sheets) controla la presentación visual. HTML define el contenido y JavaScript el comportamiento.' }
+},
+/* ---------------- 2 ---------------- */
+{
+  mod: 'html', time: '12 min',
+  title: 'Etiquetas, elementos y atributos',
+  lead: 'HTML funciona con etiquetas: marcas entre símbolos < > que le dicen al navegador qué tipo de contenido es cada cosa.',
+  theory: `
+<h3>Anatomía de un elemento</h3>
+<p>Casi todo en HTML sigue el mismo patrón: una <strong>etiqueta de apertura</strong>, el <strong>contenido</strong> y una <strong>etiqueta de cierre</strong> (igual que la de apertura pero con una barra <code>/</code>).</p>
+${c('<p class="destacado">Hola mundo</p>', 'apertura · atributo · contenido · cierre')}
+<ul>
+  <li>${k('<p>')} es la etiqueta de apertura. La <code>p</code> significa <em>paragraph</em> (párrafo).</li>
+  <li>${k('class="destacado"')} es un <strong>atributo</strong>: información extra. Siempre va en la etiqueta de apertura, con la forma <code>nombre="valor"</code>.</li>
+  <li><code>Hola mundo</code> es el contenido.</li>
+  <li>${k('</p>')} cierra el elemento.</li>
+</ul>
+
+<h3>La estructura base de todo documento</h3>
+<p>Cada archivo HTML real empieza con este esqueleto. En el editor de práctica no hace falta escribirlo porque ya lo añadimos por ti, pero en tus propios archivos sí:</p>
+${c(`<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi primera página</title>
+  </head>
+  <body>
+    <!-- Aquí va todo lo que se ve -->
+    <h1>Hola</h1>
+  </body>
+</html>`, 'index.html')}
+<ul>
+  <li>${k('<!DOCTYPE html>')} avisa al navegador de que es HTML moderno (HTML5).</li>
+  <li>${k('<html lang="es">')} envuelve todo e indica el idioma.</li>
+  <li>${k('<head>')} contiene información <em>sobre</em> la página que no se ve: la codificación de caracteres (para que funcionen tildes y eñes), el título de la pestaña y enlaces a CSS.</li>
+  <li>${k('<body>')} contiene todo lo visible.</li>
+</ul>
+
+<h3>Anidar elementos</h3>
+<p>Los elementos se meten unos dentro de otros, como cajas. Se cierran en orden inverso al que se abren:</p>
+${c(`<p>Esto es <strong>correcto</strong></p>
+<p>Esto es <strong>incorrecto</p></strong>`)}
+<p>Usa la <strong>sangría</strong> (espacios al inicio de la línea) para que se vea qué está dentro de qué. Al navegador le da igual, pero a ti te ahorrará muchos errores.</p>
+
+<h3>Elementos vacíos y comentarios</h3>
+<p>Algunas etiquetas no tienen contenido y por eso no se cierran: ${k('<br>')} (salto de línea), ${k('<hr>')} (línea horizontal), ${k('<img>')} (imagen). Los comentarios ${k('<!-- así -->')} sirven para dejar notas: el navegador los ignora.</p>
+`,
+  keys: [
+    'Un elemento = etiqueta de apertura + contenido + etiqueta de cierre.',
+    'Los atributos dan información extra y van en la apertura: <code>nombre="valor"</code>.',
+    '<code>&lt;head&gt;</code> es información invisible; <code>&lt;body&gt;</code> es lo que se ve.',
+    'Cierra siempre los elementos en orden inverso y usa sangría.'
+  ],
+  code: `<!-- Esto es un comentario: el navegador lo ignora -->
+<h1>Mi primera página</h1>
+<p>Un <strong>párrafo</strong> con una palabra importante.</p>
+
+<!-- Un atributo da información extra -->
+<p title="¡Me encontraste!">Pasa el ratón sobre este texto.</p>
+
+<!-- Elementos anidados: uno dentro de otro -->
+<div>
+  <h2>Sobre mí</h2>
+  <p>Estoy aprendiendo <em>diseño web</em> desde cero.</p>
+</div>
+
+<!-- Elementos vacíos: no tienen cierre -->
+<hr>
+<p>Primera línea<br>Segunda línea</p>`,
+  challenge: `<p>Crea una pequeña ficha personal:</p>
+<ol><li>Un ${k('<h1>')} con tu nombre.</li><li>Dos párrafos: uno sobre de dónde eres y otro sobre por qué quieres aprender diseño web.</li>
+<li>Pon en negrita (${k('<strong>')}) una palabra de cada párrafo.</li><li>Rompe a propósito un cierre de etiqueta y mira qué hace el navegador.</li></ol>`,
+  quiz: { q: '¿Dónde se escriben los atributos de un elemento?', opts: ['En la etiqueta de cierre', 'En la etiqueta de apertura', 'Dentro del contenido'], a: 1,
+    why: 'Los atributos siempre van en la etiqueta de apertura, por ejemplo <a href="...">. La etiqueta de cierre nunca lleva atributos.' }
+},
+/* ---------------- 3 ---------------- */
+{
+  mod: 'html', time: '10 min',
+  title: 'Títulos, párrafos y texto',
+  lead: 'La mayor parte de la web es texto. Aprende a organizarlo con jerarquía para que se lea bien y los buscadores lo entiendan.',
+  theory: `
+<h3>Encabezados: de h1 a h6</h3>
+<p>Hay seis niveles de títulos. ${k('<h1>')} es el más importante y ${k('<h6>')} el menos. Funcionan como el índice de un libro:</p>
+${c(`<h1>Recetas de cocina</h1>        <!-- título del libro -->
+  <h2>Postres</h2>                 <!-- capítulo -->
+    <h3>Flan de coco</h3>          <!-- sección -->`)}
+<p>Reglas de oro:</p>
+<ul>
+  <li>Usa <strong>un solo</strong> ${k('<h1>')} por página: es el tema principal.</li>
+  <li>No te saltes niveles (de ${k('<h2>')} a ${k('<h4>')}).</li>
+  <li>No elijas un encabezado por su tamaño. El tamaño se cambia luego con CSS; el número indica <strong>importancia</strong>.</li>
+</ul>
+
+<h3>Párrafos y espacios</h3>
+<p>Cada bloque de texto va en un ${k('<p>')}. Un detalle que sorprende: el navegador <strong>junta todos los espacios y saltos de línea</strong> en uno solo. Si quieres un salto de línea dentro de un párrafo, usa ${k('<br>')}. Si quieres separar ideas, usa otro ${k('<p>')}.</p>
+
+<h3>Dar significado al texto</h3>
+<div class="tbl-wrap"><table>
+  <thead><tr><th>Etiqueta</th><th>Significado</th><th>Se ve como</th></tr></thead>
+  <tbody>
+    <tr><td>${k('<strong>')}</td><td>Importante</td><td><strong>negrita</strong></td></tr>
+    <tr><td>${k('<em>')}</td><td>Énfasis al leer</td><td><em>cursiva</em></td></tr>
+    <tr><td>${k('<mark>')}</td><td>Resaltado</td><td><mark>marcado</mark></td></tr>
+    <tr><td>${k('<small>')}</td><td>Letra pequeña, notas</td><td><small>pequeño</small></td></tr>
+    <tr><td>${k('<blockquote>')}</td><td>Cita larga</td><td>bloque con sangría</td></tr>
+    <tr><td>${k('<code>')}</td><td>Código</td><td><code>monoespaciado</code></td></tr>
+  </tbody>
+</table></div>
+<p>Existen ${k('<b>')} e ${k('<i>')}, que solo cambian el aspecto. Prefiere ${k('<strong>')} y ${k('<em>')}: los lectores de pantalla que usan las personas ciegas les dan una entonación especial.</p>
+
+<h3>Caracteres especiales</h3>
+<p>Como ${k('<')} y ${k('>')} tienen significado en HTML, para mostrarlos se usan <strong>entidades</strong>: ${k('&lt;')} produce &lt;, ${k('&gt;')} produce &gt;, ${k('&copy;')} produce ©, y ${k('&nbsp;')} es un espacio que no se rompe.</p>
+`,
+  keys: [
+    'Un único <code>&lt;h1&gt;</code> por página y niveles sin saltos.',
+    'El número del encabezado indica importancia, no tamaño.',
+    'El navegador colapsa los espacios: usa <code>&lt;p&gt;</code> y <code>&lt;br&gt;</code>.',
+    'Prefiere <code>&lt;strong&gt;</code> y <code>&lt;em&gt;</code> porque tienen significado.'
+  ],
+  code: `<h1>Diario de viaje</h1>
+
+<h2>Día 1: llegada</h2>
+<p>
+  Llegamos a la ciudad por la tarde.
+  Este texto está en    varias líneas    y con espacios,
+  pero el navegador lo muestra seguido.
+</p>
+<p>Para forzar un salto<br>usamos la etiqueta br.</p>
+
+<h2>Día 2: el mercado</h2>
+<p>Lo <strong>más importante</strong>: llegar <em>temprano</em>.</p>
+<p>Consejo: <mark>lleva efectivo</mark>.</p>
+
+<blockquote>
+  "Viajar es la única cosa que compras y te hace más rico."
+</blockquote>
+
+<p><small>&copy; 2026 · Escrito con &lt;3 en HTML</small></p>`,
+  challenge: `<p>Escribe la página de tu receta favorita:</p>
+<ol><li>Un ${k('<h1>')} con el nombre del plato.</li><li>Dos ${k('<h2>')}: "Ingredientes" y "Preparación".</li>
+<li>Una cita de alguien de tu familia en un ${k('<blockquote>')}.</li><li>Una advertencia importante dentro de ${k('<strong>')}.</li></ol>`,
+  quiz: { q: 'Quieres un título que se vea pequeño pero es el tema principal de la página. ¿Qué haces?', opts: ['Uso <h6> porque es pequeño', 'Uso <h1> y luego reduzco su tamaño con CSS', 'Uso <p> con negrita'], a: 1,
+    why: 'Los encabezados indican importancia. El tema principal es siempre <h1>; el tamaño visual se ajusta con CSS.' }
+},
+/* ---------------- 4 ---------------- */
+{
+  mod: 'html', time: '12 min',
+  title: 'Enlaces e imágenes',
+  lead: 'Los enlaces son lo que convierte páginas sueltas en una red. Las imágenes dan vida al contenido. Ambos dependen de una idea clave: las rutas.',
+  theory: `
+<h3>Enlaces con &lt;a&gt;</h3>
+<p>La etiqueta ${k('<a>')} (de <em>anchor</em>, ancla) crea un enlace. Su atributo esencial es ${k('href')}: el destino.</p>
+${c(`<a href="https://developer.mozilla.org">Documentación MDN</a>
+<a href="contacto.html">Contacto</a>
+<a href="#precios">Ir a la sección de precios</a>
+<a href="mailto:hola@misitio.com">Escríbeme</a>
+<a href="https://google.com" target="_blank">Abrir en otra pestaña</a>`)}
+<ul>
+  <li><strong>Ruta absoluta:</strong> la dirección completa, con <code>https://</code>. Para enlazar a otros sitios.</li>
+  <li><strong>Ruta relativa:</strong> relativa al archivo actual, como ${k('contacto.html')} o ${k('img/foto.jpg')}. Para tus propios archivos.</li>
+  <li><strong>Ancla:</strong> ${k('#precios')} salta al elemento que tenga ${k('id="precios"')} en la misma página.</li>
+  <li>${k('target="_blank"')} abre el enlace en una pestaña nueva.</li>
+</ul>
+<p>Escribe textos de enlace que digan adónde llevan. "Ver precios" es mejor que "haz clic aquí".</p>
+
+<h3>Rutas relativas, paso a paso</h3>
+${c(`mi-sitio/
+├── index.html
+├── contacto.html
+└── img/
+    └── logo.png`, 'estructura de carpetas')}
+<p>Desde <code>index.html</code>, el logo está en ${k('img/logo.png')}. Si estuvieras dentro de una carpeta y quisieras subir un nivel, usarías ${k('../')}.</p>
+
+<h3>Imágenes con &lt;img&gt;</h3>
+${c(`<img src="img/logo.png" alt="Logo de Café Luna: una taza con una luna" width="200">`)}
+<ul>
+  <li>${k('src')} es la ruta de la imagen.</li>
+  <li>${k('alt')} es el <strong>texto alternativo</strong>: lo lee un lector de pantalla y se muestra si la imagen falla. Es obligatorio. Describe la imagen como se la contarías a alguien por teléfono.</li>
+  <li>${k('width')} y ${k('height')} reservan el espacio antes de que cargue.</li>
+</ul>
+<p>Formatos: <strong>JPG</strong> para fotos, <strong>PNG</strong> para imágenes con transparencia, <strong>SVG</strong> para logos e iconos (se ven nítidos a cualquier tamaño) y <strong>WebP</strong>, más ligero que todos.</p>
+<p>Nota: en este editor de práctica no hay archivos de imagen, así que el ejemplo usa una imagen SVG escrita dentro del propio código. En tu ordenador usarás rutas como ${k('img/foto.jpg')}.</p>
+
+<h3>Una imagen que es un enlace</h3>
+<p>Basta con poner el ${k('<img>')} dentro del ${k('<a>')}. Así funcionan casi todos los logos que llevan a la página de inicio.</p>
+`,
+  keys: [
+    '<code>href</code> es el destino de un enlace; <code>src</code> es la fuente de una imagen.',
+    'Rutas absolutas para otros sitios, relativas para tus archivos.',
+    'Un <code>#id</code> en el href salta a una parte de la misma página.',
+    'El atributo <code>alt</code> es obligatorio en cada imagen.'
+  ],
+  code: `<h1 id="inicio">Galería de Ana</h1>
+
+<p>
+  <a href="https://developer.mozilla.org/es/" target="_blank">Aprende más en MDN</a>
+  ·
+  <a href="#contacto">Ir al contacto</a>
+</p>
+
+<!-- Imagen SVG escrita dentro del código (en tu web usarías src="img/foto.jpg") -->
+<img
+  src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='180'><rect width='320' height='180' fill='%23ffb347'/><circle cx='250' cy='55' r='28' fill='%23fff3c4'/><path d='M0 180 L110 70 L200 160 L250 115 L320 180 Z' fill='%23476a2e'/></svg>"
+  alt="Ilustración de montañas verdes con un sol amarillo al atardecer"
+  width="320">
+
+<p style="height: 500px">(Espacio para que puedas probar el salto al ancla)</p>
+
+<h2 id="contacto">Contacto</h2>
+<p>Escríbeme a <a href="mailto:ana@ejemplo.com">ana@ejemplo.com</a></p>
+<p><a href="#inicio">Volver arriba</a></p>`,
+  challenge: `<ol><li>Cambia el ${k('alt')} de la imagen por una descripción propia.</li><li>Añade un enlace a tu web favorita que se abra en otra pestaña.</li>
+<li>Envuelve la imagen en un ${k('<a href="#contacto">')} para que, al pulsarla, baje al contacto.</li>
+<li>Cambia ${k('%23ffb347')} (es el color #ffb347) por ${k('%2387ceeb')} para un cielo azul.</li></ol>`,
+  quiz: { q: 'Tu archivo index.html está junto a una carpeta "fotos" que contiene "playa.jpg". ¿Qué src usas?', opts: ['src="playa.jpg"', 'src="fotos/playa.jpg"', 'src="../playa.jpg"'], a: 1,
+    why: 'La ruta relativa parte de donde está el HTML: primero entras a la carpeta fotos y luego al archivo, fotos/playa.jpg.' }
+},
+/* ---------------- 5 ---------------- */
+{
+  mod: 'html', time: '12 min',
+  title: 'Listas y tablas',
+  lead: 'Las listas ordenan ideas y las tablas organizan datos. Además, los menús de navegación de casi todas las webs son listas.',
+  theory: `
+<h3>Listas</h3>
+<p>Hay dos tipos principales, y cada elemento de la lista va en un ${k('<li>')} (<em>list item</em>):</p>
+${c(`<!-- Desordenada: el orden no importa -->
+<ul>
+  <li>Leche</li>
+  <li>Pan</li>
+</ul>
+
+<!-- Ordenada: el orden importa (pasos, rankings) -->
+<ol>
+  <li>Precalienta el horno</li>
+  <li>Mezcla los ingredientes</li>
+</ol>`)}
+<p>Las listas se pueden <strong>anidar</strong>: pon un ${k('<ul>')} completo <em>dentro</em> de un ${k('<li>')}. Así se hacen los submenús.</p>
+<p>Dato útil: los menús de navegación se escriben como ${k('<ul>')} con enlaces dentro, y luego con CSS se ponen en horizontal y se les quitan las viñetas.</p>
+
+<h3>Tablas</h3>
+<p>Una tabla se construye fila a fila:</p>
+<ul>
+  <li>${k('<table>')} envuelve todo.</li>
+  <li>${k('<thead>')} agrupa la cabecera y ${k('<tbody>')} el cuerpo.</li>
+  <li>${k('<tr>')} es una fila (<em>table row</em>).</li>
+  <li>${k('<th>')} es una celda de encabezado y ${k('<td>')} una celda de datos.</li>
+</ul>
+${c(`<table>
+  <thead>
+    <tr><th>Producto</th><th>Precio</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Café</td><td>RD$ 150</td></tr>
+  </tbody>
+</table>`)}
+<p>Con ${k('colspan="2"')} una celda ocupa dos columnas, y con ${k('rowspan="2"')} dos filas.</p>
+<p><strong>Importante:</strong> usa tablas solo para datos tabulares (horarios, precios, comparativas). Hace años se usaban para maquetar páginas enteras; hoy eso se hace con CSS (Flexbox y Grid, que verás más adelante).</p>
+`,
+  keys: [
+    '<code>&lt;ul&gt;</code> si el orden no importa, <code>&lt;ol&gt;</code> si sí.',
+    'Cada elemento de lista va en un <code>&lt;li&gt;</code>.',
+    'Tabla = filas <code>&lt;tr&gt;</code> con celdas <code>&lt;th&gt;</code> o <code>&lt;td&gt;</code>.',
+    'Las tablas son para datos, nunca para maquetar.'
+  ],
+  code: `<h2>Lista de compras</h2>
+<ul>
+  <li>Plátanos</li>
+  <li>Arroz</li>
+  <li>Frutas
+    <ul>
+      <li>Mango</li>
+      <li>Piña</li>
+    </ul>
+  </li>
+</ul>
+
+<h2>Cómo hacer café</h2>
+<ol>
+  <li>Hierve el agua.</li>
+  <li>Añade el café molido.</li>
+  <li>Cuela y sirve.</li>
+</ol>
+
+<h2>Horario de clases</h2>
+<table border="1" cellpadding="8">
+  <thead>
+    <tr>
+      <th>Hora</th>
+      <th>Lunes</th>
+      <th>Miércoles</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>9:00</td>
+      <td>HTML</td>
+      <td>CSS</td>
+    </tr>
+    <tr>
+      <td>11:00</td>
+      <td colspan="2">Práctica libre (ocupa 2 columnas)</td>
+    </tr>
+  </tbody>
+</table>`,
+  challenge: `<ol><li>Crea una lista ordenada con tus 3 películas favoritas.</li><li>Haz una tabla de 3 columnas (Plan, Precio, Almacenamiento) con 3 planes de un servicio inventado.</li>
+<li>Añade una fila final con un ${k('<td colspan="3">')} que diga "Todos los precios incluyen impuestos".</li></ol>`,
+  quiz: { q: '¿Qué etiqueta crea una fila en una tabla?', opts: ['<td>', '<th>', '<tr>'], a: 2,
+    why: '<tr> significa table row (fila). Dentro de cada fila van las celdas: <th> para encabezados y <td> para datos.' }
+},
+/* ---------------- 6 ---------------- */
+{
+  mod: 'html', time: '15 min',
+  title: 'Formularios',
+  lead: 'Los formularios permiten que el visitante te envíe información: un contacto, una búsqueda, un registro. Son la forma en que una web escucha.',
+  theory: `
+<h3>La estructura de un formulario</h3>
+${c(`<form action="/enviar" method="post">
+  <label for="nombre">Nombre</label>
+  <input type="text" id="nombre" name="nombre" required>
+
+  <button type="submit">Enviar</button>
+</form>`)}
+<ul>
+  <li>${k('<form>')} agrupa los campos. ${k('action')} indica adónde se envían los datos y ${k('method')} cómo (eso lo maneja un servidor, un tema más avanzado).</li>
+  <li>${k('<label>')} es el texto que describe el campo. Su ${k('for')} debe coincidir con el ${k('id')} del campo. Así, al pulsar el texto se activa el campo, y los lectores de pantalla saben qué es cada cosa.</li>
+  <li>${k('name')} es el nombre con el que viaja el dato al servidor.</li>
+</ul>
+
+<h3>Tipos de campo</h3>
+<p>El atributo ${k('type')} cambia por completo el campo. En el móvil, además, muestra el teclado adecuado:</p>
+<div class="tbl-wrap"><table>
+  <thead><tr><th>type</th><th>Para qué</th></tr></thead>
+  <tbody>
+    <tr><td>${k('text')}</td><td>Texto corto</td></tr>
+    <tr><td>${k('email')}</td><td>Correo; valida que tenga @</td></tr>
+    <tr><td>${k('password')}</td><td>Oculta lo que se escribe</td></tr>
+    <tr><td>${k('number')}</td><td>Números, con ${k('min')} y ${k('max')}</td></tr>
+    <tr><td>${k('date')}</td><td>Selector de fecha</td></tr>
+    <tr><td>${k('checkbox')}</td><td>Casillas: puedes marcar varias</td></tr>
+    <tr><td>${k('radio')}</td><td>Opciones: solo una del grupo (mismo ${k('name')})</td></tr>
+    <tr><td>${k('range')}</td><td>Deslizador</td></tr>
+  </tbody>
+</table></div>
+<p>Otros elementos: ${k('<textarea>')} para textos largos y ${k('<select>')} con ${k('<option>')} para listas desplegables.</p>
+
+<h3>Validación sin programar</h3>
+<p>HTML comprueba los datos solo con atributos: ${k('required')} (obligatorio), ${k('minlength')}, ${k('maxlength')}, ${k('min')}, ${k('max')} y ${k('placeholder')} (texto de ejemplo que desaparece al escribir). Prueba a enviar el formulario de abajo vacío.</p>
+<p>Nota: el ${k('placeholder')} no sustituye al ${k('<label>')}, porque desaparece al escribir y la persona olvida qué se pedía.</p>
+`,
+  keys: [
+    'Cada campo necesita un <code>&lt;label&gt;</code> con <code>for</code> = <code>id</code> del campo.',
+    'El <code>type</code> del input cambia su comportamiento y el teclado del móvil.',
+    'Los radio del mismo grupo comparten el mismo <code>name</code>.',
+    '<code>required</code>, <code>min</code>, <code>maxlength</code>… validan sin JavaScript.'
+  ],
+  code: `<h2>Reserva tu mesa</h2>
+
+<form>
+  <p>
+    <label for="nombre">Nombre completo</label><br>
+    <input type="text" id="nombre" name="nombre" placeholder="Ej.: María Pérez" required>
+  </p>
+
+  <p>
+    <label for="correo">Correo electrónico</label><br>
+    <input type="email" id="correo" name="correo" required>
+  </p>
+
+  <p>
+    <label for="personas">Número de personas</label><br>
+    <input type="number" id="personas" name="personas" min="1" max="10" value="2">
+  </p>
+
+  <p>
+    <label for="fecha">Fecha</label><br>
+    <input type="date" id="fecha" name="fecha">
+  </p>
+
+  <p>Zona preferida:</p>
+  <label><input type="radio" name="zona" value="terraza" checked> Terraza</label>
+  <label><input type="radio" name="zona" value="interior"> Interior</label>
+
+  <p>
+    <label for="ocasion">Ocasión</label><br>
+    <select id="ocasion" name="ocasion">
+      <option>Ninguna</option>
+      <option>Cumpleaños</option>
+      <option>Aniversario</option>
+    </select>
+  </p>
+
+  <p>
+    <label for="notas">Comentarios</label><br>
+    <textarea id="notas" name="notas" rows="3" cols="30"></textarea>
+  </p>
+
+  <p><label><input type="checkbox" name="ofertas"> Quiero recibir ofertas</label></p>
+
+  <button type="submit">Reservar</button>
+</form>`,
+  challenge: `<ol><li>Pulsa "Reservar" con el formulario vacío y mira qué pasa.</li><li>Añade un campo de teléfono con ${k('type="tel"')} y su ${k('<label>')}.</li>
+<li>Haz que el comentario tenga como máximo 200 caracteres con ${k('maxlength')}.</li><li>Agrega una tercera zona: "Barra".</li></ol>`,
+  quiz: { q: 'Tienes tres opciones de radio y solo se debe poder elegir una. ¿Qué deben compartir?', opts: ['El mismo id', 'El mismo name', 'El mismo value'], a: 1,
+    why: 'Los radio buttons con el mismo name forman un grupo, y en un grupo solo se puede marcar una opción. El id debe ser siempre único.' }
+},
+/* ---------------- 7 ---------------- */
+{
+  mod: 'html', time: '10 min',
+  title: 'HTML semántico',
+  lead: 'Hay dos formas de construir una página: con cajas genéricas o con etiquetas que dicen qué es cada parte. La segunda es mejor para personas, buscadores y para ti.',
+  theory: `
+<h3>El problema de la "sopa de divs"</h3>
+<p>${k('<div>')} es una caja genérica sin significado. Puedes construir una web entera solo con divs, pero nadie (ni Google ni un lector de pantalla) sabrá cuál es el menú o cuál el contenido principal.</p>
+${c(`<!-- Sin semántica -->
+<div class="cabecera">...</div>
+<div class="menu">...</div>
+
+<!-- Con semántica -->
+<header>...</header>
+<nav>...</nav>`)}
+
+<h3>Las etiquetas de estructura</h3>
+<div class="tbl-wrap"><table>
+  <thead><tr><th>Etiqueta</th><th>Qué contiene</th></tr></thead>
+  <tbody>
+    <tr><td>${k('<header>')}</td><td>La cabecera: logo, título, a veces el menú.</td></tr>
+    <tr><td>${k('<nav>')}</td><td>Los enlaces de navegación principales.</td></tr>
+    <tr><td>${k('<main>')}</td><td>El contenido principal. Solo uno por página.</td></tr>
+    <tr><td>${k('<section>')}</td><td>Una sección temática, normalmente con su título.</td></tr>
+    <tr><td>${k('<article>')}</td><td>Contenido independiente: un post, una noticia, un producto.</td></tr>
+    <tr><td>${k('<aside>')}</td><td>Contenido secundario: barra lateral, notas.</td></tr>
+    <tr><td>${k('<footer>')}</td><td>El pie: contacto, copyright, redes.</td></tr>
+  </tbody>
+</table></div>
+
+<h3>¿Por qué importa?</h3>
+<ul>
+  <li><strong>Accesibilidad:</strong> las personas que usan lectores de pantalla pueden saltar directamente al ${k('<main>')} o al ${k('<nav>')}.</li>
+  <li><strong>SEO:</strong> los buscadores entienden mejor qué es importante en tu página.</li>
+  <li><strong>Mantenimiento:</strong> tu código se lee solo. Dentro de seis meses entenderás lo que escribiste.</li>
+</ul>
+<p>¿Cuándo usar ${k('<div>')} entonces? Cuando necesitas una caja solo para dar estilo y ninguna etiqueta semántica encaja. También existe ${k('<span>')}, su versión en línea, para envolver un trozo de texto.</p>
+<p>En el ejemplo, cada zona tiene un borde de color para que veas la estructura. Ese aspecto lo da CSS, que es el siguiente módulo.</p>
+`,
+  keys: [
+    'Elige la etiqueta por lo que el contenido <em>es</em>, no por cómo se ve.',
+    'Estructura típica: <code>header</code>, <code>nav</code>, <code>main</code>, <code>footer</code>.',
+    '<code>article</code> tiene sentido por sí solo; <code>section</code> agrupa un tema.',
+    '<code>div</code> y <code>span</code> son cajas sin significado, para estilo.'
+  ],
+  code: `<header>
+  <h1>Blog de Carlos</h1>
+  <nav>
+    <a href="#">Inicio</a> ·
+    <a href="#">Artículos</a> ·
+    <a href="#">Sobre mí</a>
+  </nav>
+</header>
+
+<main>
+  <article>
+    <h2>Mi primer mes aprendiendo diseño web</h2>
+    <p>Publicado el 10 de diciembre</p>
+    <p>Empecé sin saber nada y hoy ya entiendo cómo se estructura una página...</p>
+  </article>
+
+  <aside>
+    <h3>Lo más leído</h3>
+    <p>Diez trucos de CSS que ojalá hubiera sabido antes.</p>
+  </aside>
+</main>
+
+<footer>
+  <p>&copy; 2026 Carlos · Hecho con HTML semántico</p>
+</footer>
+
+<!-- Estilos solo para visualizar las zonas -->
+<style>
+  body { font-family: system-ui, sans-serif; padding: 12px; }
+  header, nav, main, article, aside, footer {
+    border: 2px dashed; padding: 10px; margin: 8px 0; position: relative;
+  }
+  header { border-color: #e1460e; }
+  nav { border-color: #a07800; }
+  main { border-color: #2445e8; }
+  article { border-color: #18794e; }
+  aside { border-color: #8b5cf6; }
+  footer { border-color: #64748b; }
+</style>`,
+  challenge: `<ol><li>Añade un segundo ${k('<article>')} dentro del ${k('<main>')}.</li><li>Agrupa los dos artículos en una ${k('<section>')} con el título "Últimas entradas".</li>
+<li>Pon tu correo en el ${k('<footer>')}.</li></ol>`,
+  quiz: { q: 'Una tienda online muestra muchos productos y cada uno tiene foto, nombre y precio. ¿Qué etiqueta encaja con cada producto?', opts: ['<article>', '<aside>', '<header>'], a: 0,
+    why: '<article> es para contenido que tiene sentido por sí solo y podría mostrarse en otro lugar, como una tarjeta de producto o una noticia.' }
+},
+/* ---------------- 8 ---------------- */
+{
+  mod: 'css', time: '15 min',
+  title: 'Tu primer CSS: reglas y selectores',
+  lead: 'CSS convierte un documento gris en un diseño. Todo empieza con una idea simple: elegir elementos y decirles cómo verse.',
+  theory: `
+<h3>Anatomía de una regla</h3>
+${c(`h1 {
+  color: navy;
+  font-size: 32px;
+}`, 'selector { propiedad: valor; }')}
+<ul>
+  <li><strong>Selector</strong> (${k('h1')}): a quién afecta la regla.</li>
+  <li><strong>Propiedad</strong> (${k('color')}): qué quieres cambiar.</li>
+  <li><strong>Valor</strong> (${k('navy')}): cómo lo quieres.</li>
+  <li>Cada declaración termina en <strong>punto y coma</strong>. Olvidarlo es el error más común.</li>
+</ul>
+
+<h3>Tres formas de añadir CSS</h3>
+${c(`<!-- 1. Archivo externo (la mejor opción): va dentro de <head> -->
+<link rel="stylesheet" href="estilos.css">
+
+<!-- 2. Bloque <style> en el mismo HTML -->
+<style>
+  p { color: gray; }
+</style>
+
+<!-- 3. En línea (evítalo: difícil de mantener) -->
+<p style="color: red;">Texto</p>`)}
+<p>En proyectos reales usa siempre un archivo ${k('.css')} aparte: un mismo archivo da estilo a todas las páginas del sitio. Aquí usamos ${k('<style>')} para tenerlo todo en un solo lugar.</p>
+
+<h3>Los selectores esenciales</h3>
+<div class="tbl-wrap"><table>
+  <thead><tr><th>Selector</th><th>Selecciona</th><th>En el HTML</th></tr></thead>
+  <tbody>
+    <tr><td>${k('p')}</td><td>Todos los párrafos</td><td>${k('<p>')}</td></tr>
+    <tr><td>${k('.aviso')}</td><td>Elementos con esa clase</td><td>${k('<p class="aviso">')}</td></tr>
+    <tr><td>${k('#portada')}</td><td>El elemento con ese id (único)</td><td>${k('<div id="portada">')}</td></tr>
+    <tr><td>${k('nav a')}</td><td>Enlaces que estén dentro de un nav</td><td>descendiente</td></tr>
+    <tr><td>${k('h1, h2')}</td><td>Ambos a la vez</td><td>grupo</td></tr>
+    <tr><td>${k('a:hover')}</td><td>Un enlace con el ratón encima</td><td>pseudoclase</td></tr>
+  </tbody>
+</table></div>
+<p>Las <strong>clases</strong> son tu herramienta principal: se reutilizan, y un elemento puede tener varias separadas por espacios (${k('class="boton grande"')}).</p>
+
+<h3>La cascada: ¿qué regla gana?</h3>
+<p>Cuando dos reglas chocan, CSS decide así:</p>
+<ol>
+  <li><strong>Especificidad:</strong> lo más concreto gana. Un id pesa más que una clase, y una clase pesa más que una etiqueta.</li>
+  <li><strong>Orden:</strong> a igual especificidad, gana la regla escrita más abajo.</li>
+  <li><strong>Herencia:</strong> algunas propiedades, como ${k('color')} y ${k('font-family')}, pasan de padres a hijos.</li>
+</ol>
+`,
+  keys: [
+    'Regla = <code>selector { propiedad: valor; }</code>',
+    'Clase con punto (<code>.clase</code>), id con almohadilla (<code>#id</code>).',
+    'Usa clases para estilos; reserva los id para elementos únicos.',
+    'Si dos reglas chocan: id &gt; clase &gt; etiqueta. Con empate, gana la última.'
+  ],
+  code: `<h1>Selectores en acción</h1>
+<p>Un párrafo normal.</p>
+<p class="aviso">Un párrafo con la clase "aviso".</p>
+<p class="aviso grande">Este tiene dos clases: aviso y grande.</p>
+<p id="especial">Este tiene el id "especial".</p>
+
+<nav>
+  <a href="#">Inicio</a>
+  <a href="#">Servicios</a>
+</nav>
+<p><a href="#">Enlace fuera del nav</a></p>
+
+<style>
+  /* Selector de etiqueta: todos los p */
+  p {
+    color: #444;
+    font-family: Georgia, serif;
+  }
+
+  /* Selector de clase */
+  .aviso {
+    background: #fff3c4;
+    padding: 8px;
+  }
+
+  .grande {
+    font-size: 22px;
+  }
+
+  /* Selector de id */
+  #especial {
+    color: white;
+    background: #2445e8;
+    padding: 8px;
+  }
+
+  /* Descendiente: solo los a dentro de nav */
+  nav a {
+    color: #c2410c;
+    font-weight: bold;
+  }
+
+  /* Pseudoclase: al pasar el ratón */
+  a:hover {
+    text-decoration: none;
+    background: #e6ebff;
+  }
+</style>`,
+  challenge: `<ol><li>Crea una clase ${k('.exito')} con fondo verde claro y aplícala a un párrafo nuevo.</li>
+<li>Añade ${k('p { color: red; }')} al final del CSS. ¿Por qué el párrafo con id no se vuelve rojo?</li>
+<li>Haz que los enlaces del ${k('nav')} se pongan subrayados al pasar el ratón.</li></ol>`,
+  quiz: { q: 'Un párrafo tiene class="nota". Hay dos reglas: p { color: blue } y .nota { color: green }. ¿De qué color se ve?', opts: ['Azul, porque p va primero', 'Verde, porque la clase es más específica', 'Negro, porque se anulan'], a: 1,
+    why: 'Un selector de clase tiene más especificidad que uno de etiqueta, así que gana .nota sin importar el orden.' }
+},
+/* ---------------- 9 ---------------- */
+{
+  mod: 'css', time: '12 min',
+  title: 'Colores, tipografía y unidades',
+  lead: 'El color y la letra transmiten la personalidad de una marca antes de que alguien lea una sola palabra. Aquí aprenderás a controlarlos.',
+  theory: `
+<h3>Formas de escribir un color</h3>
+<div class="tbl-wrap"><table>
+  <thead><tr><th>Formato</th><th>Ejemplo</th><th>Notas</th></tr></thead>
+  <tbody>
+    <tr><td>Nombre</td><td>${k('tomato')}</td><td>Hay unos 140. Útil para probar.</td></tr>
+    <tr><td>Hexadecimal</td><td>${k('#2445e8')}</td><td>El más común. Rojo, verde y azul de 00 a ff.</td></tr>
+    <tr><td>RGB</td><td>${k('rgb(36, 69, 232)')}</td><td>Lo mismo, de 0 a 255.</td></tr>
+    <tr><td>Con transparencia</td><td>${k('rgb(0 0 0 / 50%)')}</td><td>El último valor es la opacidad.</td></tr>
+    <tr><td>HSL</td><td>${k('hsl(230, 80%, 53%)')}</td><td>Tono, saturación, luz. El más intuitivo para crear variantes.</td></tr>
+  </tbody>
+</table></div>
+<p>${k('color')} cambia el color del texto y ${k('background')} el del fondo. Cuida el <strong>contraste</strong>: texto gris claro sobre blanco se ve elegante pero mucha gente no puede leerlo.</p>
+
+<h3>Variables CSS</h3>
+<p>Define tus colores una sola vez y reutilízalos. Si mañana cambia la marca, editas una línea:</p>
+${c(`:root {
+  --principal: #2445e8;
+}
+.boton { background: var(--principal); }`)}
+
+<h3>Tipografía</h3>
+<ul>
+  <li>${k('font-family')}: la fuente. Pon siempre alternativas al final: ${k('font-family: "Inter", Arial, sans-serif;')}</li>
+  <li>${k('font-size')}: el tamaño. Para leer, entre 16px y 18px.</li>
+  <li>${k('font-weight')}: el grosor (400 normal, 700 negrita).</li>
+  <li>${k('line-height')}: el interlineado. Un valor de 1.5 a 1.7 hace el texto mucho más legible.</li>
+  <li>${k('text-align')}, ${k('letter-spacing')}, ${k('text-transform')}: alineación, espaciado entre letras y mayúsculas.</li>
+</ul>
+<p>Para fuentes como las de Google Fonts, se añade un ${k('<link>')} que te da su web, y luego se usa su nombre en ${k('font-family')}. Consejo de diseño: usa como máximo dos familias, una para títulos y otra para texto.</p>
+
+<h3>Unidades de medida</h3>
+<div class="tbl-wrap"><table>
+  <thead><tr><th>Unidad</th><th>Relativa a</th><th>Úsala para</th></tr></thead>
+  <tbody>
+    <tr><td>${k('px')}</td><td>Nada (fija)</td><td>Bordes, detalles pequeños</td></tr>
+    <tr><td>${k('rem')}</td><td>Tamaño de letra de la página (16px por defecto)</td><td>Tamaños de texto y espaciados</td></tr>
+    <tr><td>${k('em')}</td><td>Tamaño de letra del propio elemento</td><td>Espaciado que crece con el texto</td></tr>
+    <tr><td>${k('%')}</td><td>El elemento padre</td><td>Anchos</td></tr>
+    <tr><td>${k('vw')} / ${k('vh')}</td><td>1% del ancho / alto de la ventana</td><td>Secciones a pantalla completa</td></tr>
+  </tbody>
+</table></div>
+<p>Se recomienda ${k('rem')} para textos: si la persona agranda la letra de su navegador, tu diseño se adapta.</p>
+`,
+  keys: [
+    '<code>color</code> para texto, <code>background</code> para fondo.',
+    'Guarda tu paleta en variables: <code>--principal: #2445e8;</code>',
+    'Texto legible: 16–18px y <code>line-height</code> de 1.5 a 1.7.',
+    'Usa <code>rem</code> para tamaños de texto y siempre fuentes alternativas.'
+  ],
+  code: `<article class="tarjeta">
+  <p class="etiqueta">Receta · 20 min</p>
+  <h1>Batida de lechosa</h1>
+  <p>
+    Una bebida fresca y cremosa, perfecta para las tardes de calor.
+    Solo necesitas lechosa madura, leche, hielo y un toque de azúcar.
+  </p>
+  <a class="boton" href="#">Ver receta</a>
+</article>
+
+<style>
+  :root {
+    --principal: hsl(22, 90%, 52%);
+    --texto: #2b2522;
+    --fondo: #fff8f2;
+  }
+
+  body {
+    background: var(--fondo);
+    font-family: Georgia, "Times New Roman", serif;
+    padding: 2rem;
+  }
+
+  .etiqueta {
+    font-family: system-ui, sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: 0.8rem;
+    color: var(--principal);
+  }
+
+  h1 {
+    font-family: system-ui, sans-serif;
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--texto);
+    margin: 0.2em 0;
+  }
+
+  p {
+    font-size: 1.1rem;
+    line-height: 1.6;
+    color: rgb(43 37 34 / 80%);
+    max-width: 40em;
+  }
+
+  .boton {
+    display: inline-block;
+    background: var(--principal);
+    color: white;
+    padding: 0.7em 1.4em;
+    border-radius: 99px;
+    font-family: system-ui, sans-serif;
+    text-decoration: none;
+  }
+</style>`,
+  challenge: `<ol><li>Cambia ${k('--principal')} a ${k('hsl(150, 60%, 35%)')}. Todo cambia de color a la vez gracias a la variable.</li>
+<li>Prueba ${k('line-height: 1')} en los párrafos y compara la legibilidad.</li><li>Cambia el tamaño del ${k('h1')} a ${k('3rem')}, y luego a ${k('8vw')} mientras cambias el ancho de la vista previa.</li></ol>`,
+  quiz: { q: 'Si el tamaño de letra base de la página es 16px, ¿cuánto mide 1.5rem?', opts: ['15px', '24px', '1.5px'], a: 1,
+    why: '1rem equivale al tamaño de letra raíz (16px por defecto), así que 1.5rem = 1.5 × 16 = 24px.' }
+},
+/* ---------------- 10 ---------------- */
+{
+  mod: 'css', time: '15 min',
+  title: 'El modelo de caja',
+  lead: 'Este es el concepto más importante de CSS: todo elemento es una caja. Cuando lo entiendes, el espaciado deja de ser un misterio.',
+  theory: `
+<h3>Las cuatro capas</h3>
+<p>Cada elemento HTML es un rectángulo formado por cuatro capas, de dentro hacia fuera:</p>
+<div class="boxmodel" aria-label="Diagrama del modelo de caja">
+  <div class="bm-margin"><span>margin</span>
+    <div class="bm-border"><span>border</span>
+      <div class="bm-padding"><span>padding</span>
+        <div class="bm-content"><span>contenido</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+<ul>
+  <li><strong>Contenido:</strong> el texto o la imagen. Su tamaño se controla con ${k('width')} y ${k('height')}.</li>
+  <li><strong>Padding (relleno):</strong> espacio <em>dentro</em> de la caja, entre el contenido y el borde. Toma el color de fondo.</li>
+  <li><strong>Border (borde):</strong> la línea que rodea la caja.</li>
+  <li><strong>Margin (margen):</strong> espacio <em>fuera</em> de la caja, que la separa de las demás. Siempre es transparente.</li>
+</ul>
+<div class="analogy"><strong>Piensa en un cuadro enmarcado.</strong> La pintura es el contenido, el paspartú blanco es el padding, el marco es el border y el espacio en la pared hasta el siguiente cuadro es el margin.</div>
+
+<h3>Cómo se escriben</h3>
+${c(`padding: 20px;                 /* los 4 lados */
+padding: 10px 20px;            /* arriba-abajo | izquierda-derecha */
+padding: 10px 20px 30px 40px;  /* arriba | derecha | abajo | izquierda (como un reloj) */
+padding-top: 10px;             /* solo un lado */
+
+border: 2px solid #333;        /* grosor | estilo | color */
+border-radius: 12px;           /* esquinas redondeadas */
+margin: 0 auto;                /* centra horizontalmente una caja con ancho */`)}
+
+<h3>El truco que usan todos: box-sizing</h3>
+<p>Por defecto, si dices ${k('width: 300px')} y añades ${k('padding: 20px')}, la caja mide en realidad 340px, porque el padding se suma. Es confuso. Por eso casi todos los proyectos empiezan con esta línea, que hace que el ancho incluya padding y borde:</p>
+${c(`* { box-sizing: border-box; }`)}
+
+<h3>Elementos de bloque y en línea</h3>
+<ul>
+  <li><strong>Bloque</strong> (${k('div')}, ${k('p')}, ${k('h1')}, ${k('section')}): ocupan todo el ancho y empiezan en una línea nueva.</li>
+  <li><strong>En línea</strong> (${k('a')}, ${k('span')}, ${k('strong')}): ocupan solo lo necesario y fluyen con el texto. No aceptan ${k('width')} ni margen vertical.</li>
+  <li>Con la propiedad ${k('display')} puedes cambiar esto: ${k('display: inline-block')} hace que un enlace fluya en línea pero acepte tamaño, ideal para botones.</li>
+</ul>
+<p>Truco de depuración: pulsa <code>F12</code>, selecciona cualquier elemento y verás su modelo de caja dibujado con estos mismos colores.</p>
+`,
+  keys: [
+    'De dentro a fuera: contenido → padding → border → margin.',
+    'Padding es espacio interior (con fondo); margin es exterior (transparente).',
+    'Empieza siempre con <code>* { box-sizing: border-box; }</code>',
+    '<code>margin: 0 auto</code> centra una caja que tenga ancho.'
+  ],
+  code: `<div class="caja">Soy una caja con padding, borde y margen.</div>
+<div class="caja otra">Y yo soy otra caja separada por el margen.</div>
+
+<p>
+  Los <span class="etiqueta">span</span> y los <a href="#">enlaces</a>
+  son elementos <span class="etiqueta">en línea</span>.
+</p>
+
+<a href="#" class="boton">Botón con inline-block</a>
+
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: system-ui, sans-serif;
+    background: #eef1f6;
+    padding: 20px;
+  }
+
+  .caja {
+    width: 320px;
+    padding: 24px;              /* espacio interior */
+    border: 4px solid #2445e8;  /* el borde */
+    margin: 20px 0;             /* espacio exterior */
+    background: white;
+    border-radius: 12px;
+  }
+
+  .otra {
+    border-color: #c2410c;
+    margin-left: auto;          /* empuja la caja a la derecha */
+    margin-right: auto;         /* con los dos: centrada */
+  }
+
+  .etiqueta {
+    background: #fff3c4;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  .boton {
+    display: inline-block;      /* acepta padding y tamaño */
+    padding: 12px 24px;
+    background: #141823;
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+  }
+</style>`,
+  challenge: `<ol><li>Quita la línea ${k('box-sizing')} y observa cómo crece la caja.</li><li>Cambia el ${k('border')} de la primera caja a ${k('4px dashed')}.</li>
+<li>Prueba ${k('padding: 10px 40px')} y comprueba qué lados cambian.</li><li>Quita ${k('display: inline-block')} del botón y fíjate en el padding vertical.</li></ol>`,
+  quiz: { q: 'Quieres más espacio entre el texto de un botón y su borde. ¿Qué propiedad cambias?', opts: ['margin', 'padding', 'border-width'], a: 1,
+    why: 'El padding es el espacio interior entre el contenido y el borde. El margin separaría el botón de otros elementos.' }
+},
+/* ---------------- 11 ---------------- */
+{
+  mod: 'css', time: '18 min',
+  title: 'Flexbox: alinear en una dirección',
+  lead: 'Durante años, centrar algo en CSS era un chiste. Flexbox lo resolvió. Es la herramienta perfecta para menús, barras y filas de tarjetas.',
+  theory: `
+<h3>La idea: contenedor e hijos</h3>
+<p>Flexbox se activa en el <strong>contenedor</strong> (el padre) con ${k('display: flex')}. Desde ese momento, sus hijos directos se colocan en fila y puedes controlar cómo se reparten.</p>
+${c(`.menu {
+  display: flex;
+  justify-content: space-between;  /* reparte en el eje principal */
+  align-items: center;             /* alinea en el eje cruzado */
+  gap: 16px;                       /* espacio entre hijos */
+}`)}
+
+<h3>Los dos ejes</h3>
+<p>Esto es lo que confunde a todo el mundo, así que lento:</p>
+<ul>
+  <li><strong>Eje principal:</strong> la dirección en que se colocan los hijos. Por defecto es horizontal (${k('flex-direction: row')}). Se controla con ${k('justify-content')}.</li>
+  <li><strong>Eje cruzado:</strong> el perpendicular, vertical por defecto. Se controla con ${k('align-items')}.</li>
+</ul>
+<p>Si cambias a ${k('flex-direction: column')}, los ejes se intercambian: ahora ${k('justify-content')} actúa en vertical.</p>
+
+<h3>Valores más útiles</h3>
+<div class="tbl-wrap"><table>
+  <thead><tr><th>Propiedad</th><th>Valores</th></tr></thead>
+  <tbody>
+    <tr><td>${k('justify-content')}</td><td>${k('flex-start')} · ${k('center')} · ${k('flex-end')} · ${k('space-between')} · ${k('space-around')}</td></tr>
+    <tr><td>${k('align-items')}</td><td>${k('stretch')} (por defecto) · ${k('center')} · ${k('flex-start')} · ${k('flex-end')}</td></tr>
+    <tr><td>${k('flex-wrap')}</td><td>${k('wrap')} permite que los hijos bajen a otra línea si no caben</td></tr>
+    <tr><td>${k('gap')}</td><td>espacio entre hijos, sin márgenes</td></tr>
+  </tbody>
+</table></div>
+
+<h3>Propiedades de los hijos</h3>
+<ul>
+  <li>${k('flex: 1')}: el hijo crece para ocupar el espacio sobrante. Si todos tienen ${k('flex: 1')}, se reparten a partes iguales.</li>
+  <li>${k('flex: 1 1 200px')}: crece, encoge y parte de 200px. Con ${k('flex-wrap: wrap')} en el padre, esto crea tarjetas que se adaptan solas.</li>
+  <li>${k('margin-left: auto')}: empuja ese hijo y los siguientes al extremo opuesto.</li>
+</ul>
+
+<h3>El centrado perfecto</h3>
+${c(`.centrar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}`)}
+`,
+  keys: [
+    '<code>display: flex</code> se pone en el <strong>padre</strong> y afecta a los hijos directos.',
+    '<code>justify-content</code> = eje principal; <code>align-items</code> = eje cruzado.',
+    '<code>gap</code> separa los hijos sin pelear con márgenes.',
+    '<code>flex: 1</code> en un hijo hace que ocupe el espacio libre.'
+  ],
+  code: `<!-- 1. Barra de navegación -->
+<nav class="barra">
+  <strong class="logo">Café Luna</strong>
+  <a href="#">Menú</a>
+  <a href="#">Ubicación</a>
+  <a href="#" class="cta">Pedir</a>
+</nav>
+
+<!-- 2. Tarjetas que se adaptan -->
+<div class="tarjetas">
+  <div class="tarjeta">Espresso</div>
+  <div class="tarjeta">Capuchino</div>
+  <div class="tarjeta">Latte</div>
+  <div class="tarjeta">Moca</div>
+</div>
+
+<!-- 3. Centrado perfecto -->
+<div class="centro">
+  <p>Centrado en ambos ejes</p>
+</div>
+
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; display: grid; gap: 20px; }
+
+  .barra {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 12px 20px;
+    background: #141823;
+    border-radius: 10px;
+  }
+  .barra a { color: #cbd2e1; text-decoration: none; }
+  .logo { color: white; margin-right: auto; } /* empuja el resto a la derecha */
+  .barra .cta { background: #2445e8; color: white; padding: 6px 14px; border-radius: 6px; }
+
+  .tarjetas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .tarjeta {
+    flex: 1 1 140px;   /* crece, encoge, mínimo ideal 140px */
+    padding: 30px 16px;
+    background: #e6ebff;
+    border-radius: 10px;
+    text-align: center;
+  }
+
+  .centro {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 160px;
+    background: #fff3c4;
+    border-radius: 10px;
+  }
+</style>`,
+  challenge: `<ol><li>En ${k('.barra')}, quita ${k('margin-right: auto')} del logo y prueba ${k('justify-content: space-between')} en el padre.</li>
+<li>Pon ${k('flex-direction: column')} en ${k('.tarjetas')}.</li><li>Cambia la vista previa a "Móvil" y observa cómo bajan las tarjetas gracias a ${k('flex-wrap')}.</li></ol>`,
+  quiz: { q: 'Con flex-direction: row (por defecto), ¿qué propiedad centra los hijos verticalmente?', opts: ['justify-content: center', 'align-items: center', 'text-align: center'], a: 1,
+    why: 'En una fila, el eje cruzado es el vertical, y ese eje lo controla align-items. justify-content actúa en horizontal.' }
+},
+/* ---------------- 12 ---------------- */
+{
+  mod: 'css', time: '18 min',
+  title: 'CSS Grid: diseñar en dos dimensiones',
+  lead: 'Si Flexbox ordena en una línea, Grid diseña la página entera: filas y columnas a la vez, como una retícula de revista.',
+  theory: `
+<h3>Definir la cuadrícula</h3>
+<p>Igual que con Flexbox, todo empieza en el contenedor:</p>
+${c(`.galeria {
+  display: grid;
+  grid-template-columns: 200px 1fr 1fr;  /* 3 columnas */
+  gap: 16px;
+}`)}
+<p>La unidad ${k('fr')} (<em>fracción</em>) es la estrella de Grid: reparte el espacio sobrante. ${k('1fr 2fr')} crea dos columnas donde la segunda mide el doble.</p>
+
+<h3>Atajos que ahorran trabajo</h3>
+<ul>
+  <li>${k('repeat(4, 1fr)')}: cuatro columnas iguales.</li>
+  <li>${k('repeat(auto-fit, minmax(180px, 1fr))')}: <strong>la línea mágica</strong>. Crea tantas columnas como quepan, cada una de al menos 180px. Galería responsive sin una sola media query.</li>
+</ul>
+
+<h3>Hacer que un elemento ocupe varias celdas</h3>
+${c(`.destacado {
+  grid-column: span 2;   /* ocupa 2 columnas */
+  grid-row: span 2;      /* ocupa 2 filas */
+}`)}
+
+<h3>Áreas con nombre: maquetar una página</h3>
+<p>Puedes dibujar tu diseño con palabras. Cada cadena de texto es una fila:</p>
+${c(`.pagina {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  grid-template-areas:
+    "cabecera  cabecera"
+    "lateral   contenido"
+    "pie       pie";
+}
+header { grid-area: cabecera; }
+aside  { grid-area: lateral; }
+main   { grid-area: contenido; }
+footer { grid-area: pie; }`)}
+
+<h3>¿Flexbox o Grid?</h3>
+<div class="tbl-wrap"><table>
+  <thead><tr><th>Usa Flexbox para…</th><th>Usa Grid para…</th></tr></thead>
+  <tbody>
+    <tr><td>Una sola dirección: una fila o una columna</td><td>Filas y columnas a la vez</td></tr>
+    <tr><td>Menús, barras, alinear botones</td><td>Estructura de página, galerías</td></tr>
+    <tr><td>El contenido decide el tamaño</td><td>El diseño decide el tamaño</td></tr>
+  </tbody>
+</table></div>
+<p>Se combinan sin problema: un Grid para la página y Flexbox dentro de la cabecera.</p>
+`,
+  keys: [
+    '<code>grid-template-columns</code> define las columnas; <code>fr</code> reparte el espacio.',
+    '<code>repeat(auto-fit, minmax(180px, 1fr))</code> = galería responsive automática.',
+    '<code>grid-column: span 2</code> hace que un elemento ocupe dos columnas.',
+    'Grid para la estructura de la página, Flexbox para alinear dentro de las piezas.'
+  ],
+  code: `<div class="pagina">
+  <header>Cabecera</header>
+  <aside>Lateral</aside>
+  <main>
+    <h2>Galería</h2>
+    <div class="galeria">
+      <div class="foto destacada">Destacada</div>
+      <div class="foto">2</div>
+      <div class="foto">3</div>
+      <div class="foto">4</div>
+      <div class="foto">5</div>
+      <div class="foto">6</div>
+    </div>
+  </main>
+  <footer>Pie de página</footer>
+</div>
+
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 12px; }
+
+  .pagina {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    grid-template-areas:
+      "cabecera cabecera"
+      "lateral  contenido"
+      "pie      pie";
+    gap: 12px;
+  }
+  header { grid-area: cabecera; background: #141823; color: white; }
+  aside  { grid-area: lateral;  background: #fff3c4; }
+  main   { grid-area: contenido; }
+  footer { grid-area: pie; background: #dce1ea; }
+  header, aside, footer { padding: 16px; border-radius: 8px; }
+  h2 { margin: 0 0 10px; }
+
+  .galeria {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 10px;
+  }
+  .foto {
+    background: #e6ebff;
+    border-radius: 8px;
+    min-height: 90px;
+    display: grid;
+    place-items: center;   /* centra con Grid en una sola línea */
+    font-weight: bold;
+    color: #2445e8;
+  }
+  .destacada {
+    grid-column: span 2;
+    grid-row: span 2;
+    background: #2445e8;
+    color: white;
+  }
+</style>`,
+  challenge: `<ol><li>Cambia ${k('grid-template-columns')} de ${k('.pagina')} a ${k('1fr 3fr')}.</li>
+<li>Mueve el lateral a la derecha cambiando el orden de las palabras en ${k('grid-template-areas')} (y las columnas).</li>
+<li>Cambia ${k('minmax(110px, 1fr)')} a ${k('minmax(200px, 1fr)')} y redimensiona la vista previa.</li></ol>`,
+  quiz: { q: 'grid-template-columns: 1fr 2fr 1fr. Si hay 800px disponibles (sin gap), ¿cuánto mide la columna del centro?', opts: ['400px', '266px', '200px'], a: 0,
+    why: 'Hay 1+2+1 = 4 fracciones. Cada fracción vale 800 / 4 = 200px, y la central tiene 2fr = 400px.' }
+},
+/* ---------------- 13 ---------------- */
+{
+  mod: 'css', time: '15 min',
+  title: 'Diseño responsive',
+  lead: 'Más de la mitad de las visitas llegan desde un móvil. Un diseño responsive se adapta a cualquier pantalla, del teléfono al monitor ancho.',
+  theory: `
+<h3>Paso 1: la etiqueta viewport</h3>
+<p>Sin esta línea dentro de ${k('<head>')}, los móviles muestran tu web como si fuera de escritorio y en miniatura. Va en todas tus páginas:</p>
+${c(`<meta name="viewport" content="width=device-width, initial-scale=1.0">`)}
+
+<h3>Paso 2: diseño fluido</h3>
+<p>Antes de escribir reglas especiales, haz que el diseño se adapte por sí solo:</p>
+<ul>
+  <li>Anchos en ${k('%')} o ${k('fr')} en lugar de píxeles fijos.</li>
+  <li>${k('max-width')} en lugar de ${k('width')}: ${k('max-width: 1100px')} deja que la caja encoja en pantallas pequeñas.</li>
+  <li>Imágenes que nunca se salgan: ${k('img { max-width: 100%; height: auto; }')}</li>
+  <li>${k('flex-wrap')} y ${k('auto-fit')}, que ya conoces.</li>
+  <li>${k('clamp()')} para tamaños que escalan con límites: ${k('font-size: clamp(1.8rem, 5vw, 3.5rem);')} significa "5% del ancho, pero nunca menos de 1.8rem ni más de 3.5rem".</li>
+</ul>
+
+<h3>Paso 3: media queries</h3>
+<p>Una <strong>media query</strong> aplica CSS solo cuando se cumple una condición, normalmente un ancho de pantalla:</p>
+${c(`/* Estilos base: para móvil */
+.columnas { display: grid; gap: 16px; }
+
+/* Desde 700px de ancho en adelante */
+@media (min-width: 700px) {
+  .columnas { grid-template-columns: 1fr 1fr; }
+}
+
+/* Desde 1000px */
+@media (min-width: 1000px) {
+  .columnas { grid-template-columns: repeat(3, 1fr); }
+}`)}
+
+<h3>Mobile first</h3>
+<p>La práctica recomendada es escribir primero el CSS para móvil (más simple, una columna) y luego <strong>añadir</strong> complejidad con ${k('min-width')} para pantallas grandes. Es más fácil sumar columnas que quitarlas.</p>
+<p>Los puntos de corte (<em>breakpoints</em>) no dependen de dispositivos concretos. Pon uno donde tu diseño empiece a verse mal: estira la ventana hasta que algo se rompa y ahí va tu media query.</p>
+<p>Usa los botones <strong>Móvil · Tablet · Completo</strong> de la vista previa para ver cómo cambia el ejemplo.</p>
+`,
+  keys: [
+    'Sin la meta <code>viewport</code>, el móvil no aplica tu diseño responsive.',
+    'Primero diseño fluido: <code>%</code>, <code>max-width</code>, <code>clamp()</code>, imágenes al 100%.',
+    'Media query: <code>@media (min-width: 700px) { ... }</code>',
+    'Mobile first: CSS base para móvil y <code>min-width</code> para pantallas más grandes.'
+  ],
+  code: `<header class="hero">
+  <h1>Estudio Coral</h1>
+  <p>Diseño de interiores en Santo Domingo</p>
+</header>
+
+<section class="servicios">
+  <article>
+    <h3>Salas</h3>
+    <p>Espacios para compartir.</p>
+  </article>
+  <article>
+    <h3>Cocinas</h3>
+    <p>Funcionales y luminosas.</p>
+  </article>
+  <article>
+    <h3>Oficinas</h3>
+    <p>Para trabajar con calma.</p>
+  </article>
+</section>
+
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; color: #222; }
+
+  /* ===== Base: MÓVIL ===== */
+  .hero {
+    background: #ff7f6e;
+    color: white;
+    padding: 40px 20px;
+    text-align: center;
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 7vw, 4rem);  /* escala con la pantalla */
+    margin: 0;
+  }
+
+  .servicios {
+    display: grid;
+    gap: 14px;
+    padding: 20px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  article {
+    background: #fff1ee;
+    padding: 18px;
+    border-radius: 10px;
+  }
+
+  /* ===== TABLET: desde 600px ===== */
+  @media (min-width: 600px) {
+    .servicios { grid-template-columns: 1fr 1fr; }
+    .hero { text-align: left; padding: 60px 40px; }
+  }
+
+  /* ===== ESCRITORIO: desde 900px ===== */
+  @media (min-width: 900px) {
+    .servicios { grid-template-columns: repeat(3, 1fr); }
+    .hero { padding: 90px 60px; }
+  }
+</style>`,
+  challenge: `<ol><li>Usa los botones de tamaño de la vista previa y observa los tres diseños.</li>
+<li>Haz que en móvil el fondo del hero sea ${k('#2445e8')} y en escritorio vuelva al coral.</li>
+<li>Añade un cuarto servicio y haz que en escritorio haya 4 columnas.</li></ol>`,
+  quiz: { q: 'En un enfoque mobile first, ¿qué tipo de media query usas principalmente?', opts: ['max-width', 'min-width', 'orientation'], a: 1,
+    why: 'En mobile first los estilos base son para móvil, y con min-width añades cambios a medida que la pantalla crece.' }
+},
+/* ---------------- 14 ---------------- */
+{
+  mod: 'css', time: '12 min',
+  title: 'Transiciones y animaciones',
+  lead: 'Un poco de movimiento le dice a la persona "esto reaccionó a ti". Bien usado, hace que una interfaz se sienta viva; mal usado, distrae.',
+  theory: `
+<h3>Transiciones: de un estado a otro</h3>
+<p>Una ${k('transition')} suaviza el cambio de una propiedad, por ejemplo al pasar el ratón:</p>
+${c(`.boton {
+  background: #2445e8;
+  transition: background 0.3s ease, transform 0.3s ease;
+}
+.boton:hover {
+  background: #1a32b0;
+  transform: translateY(-3px);
+}`)}
+<p>La transición se declara en el estado normal, no en el ${k(':hover')}, para que funcione en ambos sentidos. Partes: <strong>qué propiedad</strong>, <strong>cuánto dura</strong> y <strong>la curva</strong> (${k('ease')}, ${k('linear')}, ${k('ease-in-out')}).</p>
+
+<h3>Transform: mover sin romper el diseño</h3>
+<ul>
+  <li>${k('translate(x, y)')}: desplaza.</li>
+  <li>${k('scale(1.1)')}: agranda un 10%.</li>
+  <li>${k('rotate(45deg)')}: gira.</li>
+</ul>
+<p>${k('transform')} y ${k('opacity')} son las propiedades más eficientes de animar: no obligan al navegador a recalcular la página, así que se ven fluidas incluso en móviles modestos.</p>
+
+<h3>Animaciones con @keyframes</h3>
+<p>Para movimientos que se repiten o tienen varios pasos, defines fotogramas clave y luego los aplicas:</p>
+${c(`@keyframes latido {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+.corazon {
+  animation: latido 1s ease-in-out infinite;
+}`)}
+<p>La propiedad ${k('animation')} recibe: nombre, duración, curva y repeticiones (${k('infinite')} o un número).</p>
+
+<h3>Respetar a quien prefiere menos movimiento</h3>
+<p>Algunas personas sienten mareo con las animaciones y lo indican en su sistema. Puedes respetarlo:</p>
+${c(`@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}`)}
+`,
+  keys: [
+    '<code>transition</code> se pone en el estado normal, no en el <code>:hover</code>.',
+    'Anima <code>transform</code> y <code>opacity</code> para que sea fluido.',
+    '<code>@keyframes</code> define los pasos y <code>animation</code> los aplica.',
+    'Respeta <code>prefers-reduced-motion</code>.'
+  ],
+  code: `<div class="demo">
+  <button class="boton">Pasa el ratón</button>
+
+  <div class="tarjeta">
+    <h3>Tarjeta</h3>
+    <p>Se eleva al pasar el ratón.</p>
+  </div>
+
+  <div class="corazon">♥</div>
+
+  <div class="cargando"></div>
+</div>
+
+<style>
+  body {
+    font-family: system-ui, sans-serif;
+    padding: 30px;
+    background: #f3f5f9;
+  }
+  .demo { display: flex; flex-wrap: wrap; gap: 30px; align-items: center; }
+
+  /* 1. Transición simple */
+  .boton {
+    background: #2445e8;
+    color: white;
+    border: none;
+    padding: 14px 24px;
+    border-radius: 10px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .boton:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 20px rgb(36 69 232 / 35%);
+  }
+
+  /* 2. Tarjeta que se eleva */
+  .tarjeta {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    width: 180px;
+    transition: transform 0.3s ease;
+  }
+  .tarjeta:hover { transform: scale(1.05) rotate(-2deg); }
+
+  /* 3. Animación infinita */
+  @keyframes latido {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.25); }
+  }
+  .corazon {
+    font-size: 48px;
+    color: #e0245e;
+    animation: latido 1s ease-in-out infinite;
+  }
+
+  /* 4. Indicador de carga */
+  @keyframes girar {
+    to { transform: rotate(360deg); }
+  }
+  .cargando {
+    width: 40px;
+    height: 40px;
+    border: 5px solid #dce1ea;
+    border-top-color: #2445e8;
+    border-radius: 50%;
+    animation: girar 0.8s linear infinite;
+  }
+</style>`,
+  challenge: `<ol><li>Cambia la duración del latido a ${k('0.5s')}.</li><li>Haz que el botón cambie de color al pasar el ratón con una transición de ${k('background')}.</li>
+<li>Crea un ${k('@keyframes aparecer')} que vaya de ${k('opacity: 0')} a ${k('opacity: 1')} y aplícalo a la tarjeta una sola vez.</li></ol>`,
+  quiz: { q: '¿Dónde se declara la propiedad transition para que funcione al entrar y al salir del hover?', opts: ['En el selector :hover', 'En el estado normal del elemento', 'En @keyframes'], a: 1,
+    why: 'Declarada en el estado normal, la transición se aplica en ambos sentidos. Si solo está en :hover, al salir el cambio es brusco.' }
+},
+/* ---------------- 15 ---------------- */
+{
+  mod: 'js', time: '20 min',
+  title: 'JavaScript: dar vida a la página',
+  lead: 'JavaScript permite que tu página responda: un menú que se abre, un modo oscuro, un contador. Aquí verás lo justo para empezar a crear interacción.',
+  theory: `
+<h3>Dónde va el código</h3>
+<p>El JavaScript se escribe dentro de ${k('<script>')}, normalmente justo antes de cerrar ${k('</body>')} para que los elementos ya existan cuando el código los busque. En proyectos reales se usa un archivo aparte: ${k('<script src="app.js"><\/script>')}</p>
+
+<h3>Variables: guardar datos</h3>
+${c(`let contador = 0;           // puede cambiar
+const nombre = "Lucía";     // no cambia (constante)
+contador = contador + 1;    // ahora vale 1`)}
+<p>Tipos básicos: textos entre comillas (${k('"hola"')}), números (${k('42')}), booleanos (${k('true')} / ${k('false')}) y listas (${k('["a", "b"]')}).</p>
+
+<h3>Funciones: bloques reutilizables</h3>
+${c(`function saludar(persona) {
+  return "Hola, " + persona;
+}
+saludar("Lucía");   // "Hola, Lucía"`)}
+
+<h3>El DOM: el puente entre JS y HTML</h3>
+<p>El navegador convierte tu HTML en un árbol de objetos llamado <strong>DOM</strong> (<em>Document Object Model</em>). JavaScript lo usa para leer y cambiar la página. El patrón es siempre el mismo:</p>
+<ol>
+  <li><strong>Seleccionar</strong> un elemento.</li>
+  <li><strong>Escuchar</strong> un evento (un clic, una tecla).</li>
+  <li><strong>Cambiar</strong> algo en respuesta.</li>
+</ol>
+${c(`// 1. Seleccionar (usa la misma sintaxis que los selectores CSS)
+const boton = document.querySelector("#boton");
+const titulo = document.querySelector("h1");
+
+// 2. Escuchar un evento
+boton.addEventListener("click", function () {
+  // 3. Cambiar
+  titulo.textContent = "¡Cambiado!";
+  titulo.classList.toggle("activo");
+});`)}
+
+<h3>Las herramientas más usadas</h3>
+<div class="tbl-wrap"><table>
+  <thead><tr><th>Código</th><th>Qué hace</th></tr></thead>
+  <tbody>
+    <tr><td>${k('document.querySelector(".x")')}</td><td>Devuelve el primer elemento que coincide</td></tr>
+    <tr><td>${k('document.querySelectorAll(".x")')}</td><td>Devuelve todos los que coinciden</td></tr>
+    <tr><td>${k('el.textContent = "..."')}</td><td>Cambia el texto</td></tr>
+    <tr><td>${k('el.classList.add / remove / toggle')}</td><td>Pone, quita o alterna una clase</td></tr>
+    <tr><td>${k('el.style.color = "red"')}</td><td>Cambia un estilo directamente</td></tr>
+    <tr><td>${k('input.value')}</td><td>Lee lo que se escribió en un campo</td></tr>
+    <tr><td>${k('document.createElement("li")')}</td><td>Crea un elemento nuevo</td></tr>
+    <tr><td>${k('lista.append(el)')}</td><td>Lo añade dentro de otro</td></tr>
+  </tbody>
+</table></div>
+<p><strong>Buena práctica:</strong> para cambiar el aspecto, en lugar de tocar ${k('style')} desde JS, define una clase en el CSS y añádela o quítala con ${k('classList.toggle')}. Así el diseño sigue estando en el CSS.</p>
+<p>Para encontrar errores usa ${k('console.log(valor)')} y mira la consola con <code>F12</code>.</p>
+`,
+  keys: [
+    '<code>let</code> para datos que cambian, <code>const</code> para los que no.',
+    'Patrón base: seleccionar → escuchar un evento → cambiar algo.',
+    '<code>querySelector</code> usa los mismos selectores que CSS.',
+    'Cambia el aspecto con <code>classList.toggle</code>; deja el diseño en el CSS.'
+  ],
+  code: `<div class="app" id="app">
+  <button id="tema">Cambiar a modo oscuro</button>
+
+  <h2>Contador: <span id="numero">0</span></h2>
+  <button id="sumar">+1</button>
+  <button id="reiniciar">Reiniciar</button>
+
+  <h2>Mis tareas</h2>
+  <form id="formulario">
+    <input id="nueva" placeholder="Escribe una tarea" required>
+    <button>Añadir</button>
+  </form>
+  <ul id="lista"></ul>
+</div>
+
+<style>
+  body { margin: 0; font-family: system-ui, sans-serif; }
+  .app { padding: 24px; min-height: 100vh; background: white; color: #141823; transition: background .3s, color .3s; }
+  .app.oscuro { background: #141823; color: #e6e9f0; }
+  button { padding: 8px 14px; border-radius: 8px; border: 1px solid #aaa; cursor: pointer; }
+  input { padding: 8px; border-radius: 8px; border: 1px solid #aaa; }
+  li { cursor: pointer; padding: 4px 0; }
+  li.hecha { text-decoration: line-through; opacity: .5; }
+</style>
+
+<script>
+  // ---- 1. Modo oscuro ----
+  const app = document.querySelector('#app');
+  const botonTema = document.querySelector('#tema');
+
+  botonTema.addEventListener('click', function () {
+    app.classList.toggle('oscuro');
+    const esOscuro = app.classList.contains('oscuro');
+    botonTema.textContent = esOscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
+  });
+
+  // ---- 2. Contador ----
+  let contador = 0;
+  const numero = document.querySelector('#numero');
+
+  document.querySelector('#sumar').addEventListener('click', function () {
+    contador = contador + 1;
+    numero.textContent = contador;
+  });
+
+  document.querySelector('#reiniciar').addEventListener('click', function () {
+    contador = 0;
+    numero.textContent = contador;
+  });
+
+  // ---- 3. Lista de tareas ----
+  const formulario = document.querySelector('#formulario');
+  const campo = document.querySelector('#nueva');
+  const lista = document.querySelector('#lista');
+
+  formulario.addEventListener('submit', function (evento) {
+    evento.preventDefault();               // evita que el formulario recargue la página
+    const tarea = document.createElement('li');
+    tarea.textContent = campo.value;
+    tarea.addEventListener('click', function () {
+      tarea.classList.toggle('hecha');     // tacha la tarea al pulsarla
+    });
+    lista.append(tarea);
+    campo.value = '';                      // vacía el campo
+  });
+<\/script>`,
+  challenge: `<ol><li>Añade un botón "−1" que reste al contador.</li><li>Haz que el número se ponga rojo cuando pase de 10 (pista: un ${k('if')} y ${k('classList.add')}).</li>
+<li>Muestra cuántas tareas hay usando ${k('lista.children.length')}.</li></ol>`,
+  quiz: { q: '¿Qué hace document.querySelector(".menu")?', opts: ['Crea un elemento con la clase menu', 'Devuelve el primer elemento con la clase menu', 'Devuelve todos los elementos con la clase menu'], a: 1,
+    why: 'querySelector devuelve solo el primer elemento que coincide con el selector. Para obtener todos se usa querySelectorAll.' }
+},
+/* ---------------- 16 ---------------- */
+{
+  mod: 'proy', time: '30 min',
+  title: 'Proyecto final: una landing page',
+  lead: 'Es hora de juntarlo todo. Esta página de aterrizaje usa HTML semántico, variables, Flexbox, Grid, responsive, transiciones y un poco de JavaScript.',
+  theory: `
+<h3>Qué es una landing page</h3>
+<p>Una página de aterrizaje tiene un único objetivo: que la persona haga algo concreto, como reservar, comprar o suscribirse. Por eso su estructura es casi siempre la misma:</p>
+<ol>
+  <li><strong>Cabecera</strong> con logo y navegación (Flexbox).</li>
+  <li><strong>Hero:</strong> el mensaje principal y un botón de acción. Es lo primero que se ve, así que debe explicar en segundos qué ofreces.</li>
+  <li><strong>Beneficios</strong> en tarjetas (Grid con ${k('auto-fit')}).</li>
+  <li><strong>Precios</strong> o planes.</li>
+  <li><strong>Llamada a la acción final</strong> y pie de página.</li>
+</ol>
+
+<h3>Cómo leer el código del proyecto</h3>
+<p>Está organizado como lo harías en un proyecto real:</p>
+<ul>
+  <li><strong>HTML primero</strong>, solo con etiquetas semánticas y clases con nombres claros.</li>
+  <li><strong>CSS en orden:</strong> variables → base → cada sección de arriba abajo → media queries al final.</li>
+  <li><strong>JavaScript mínimo:</strong> solo el menú del móvil y el formulario.</li>
+</ul>
+
+<h3>Del editor a internet</h3>
+<p>Cuando tu página esté lista, puedes publicarla gratis:</p>
+<ol>
+  <li>Copia el código con el botón <strong>Copiar</strong>, pégalo en un archivo ${k('index.html')} y añade el esqueleto de la lección 2 alrededor.</li>
+  <li>Entra en <strong>Netlify Drop</strong> o <strong>GitHub Pages</strong> y sube la carpeta.</li>
+  <li>En un minuto tendrás una dirección pública para compartir.</li>
+</ol>
+
+<h3>Qué aprender después</h3>
+<ul>
+  <li><strong>Git y GitHub</strong> para guardar versiones de tu código.</li>
+  <li><strong>Accesibilidad</strong> a fondo: contraste, navegación con teclado, ARIA.</li>
+  <li><strong>JavaScript</strong> en profundidad: arrays, objetos, ${k('fetch')} para pedir datos.</li>
+  <li><strong>Figma</strong> para diseñar antes de programar.</li>
+  <li>Después, un framework como <strong>React</strong> o una librería de CSS como <strong>Tailwind</strong>.</li>
+</ul>
+<p>Recurso de referencia imprescindible: <a href="https://developer.mozilla.org/es/" target="_blank" rel="noopener">MDN Web Docs en español</a>.</p>
+`,
+  keys: [
+    'Una landing tiene un solo objetivo y un botón de acción claro.',
+    'Ordena el CSS: variables, base, secciones, media queries.',
+    'Usa Grid para las secciones y Flexbox para alinear dentro.',
+    'Publica gratis con Netlify Drop o GitHub Pages.'
+  ],
+  code: `<header class="cabecera">
+  <a href="#" class="logo">Ritmo<span>.</span></a>
+  <button class="menu-btn" id="menuBtn" aria-expanded="false">Menú</button>
+  <nav class="nav" id="nav">
+    <a href="#beneficios">Beneficios</a>
+    <a href="#planes">Planes</a>
+    <a href="#unete" class="nav-cta">Prueba gratis</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <p class="eyebrow">Clases de baile en línea</p>
+    <h1>Aprende a bailar bachata y merengue desde tu sala</h1>
+    <p class="sub">Clases cortas de 15 minutos con profesores de Santo Domingo. Sin pareja, sin experiencia y a tu ritmo.</p>
+    <a href="#unete" class="btn">Empieza gratis 7 días</a>
+  </section>
+
+  <section id="beneficios" class="seccion">
+    <h2>Por qué Ritmo</h2>
+    <div class="grid">
+      <article class="card">
+        <h3>15 minutos al día</h3>
+        <p>Lecciones cortas que caben en cualquier rutina.</p>
+      </article>
+      <article class="card">
+        <h3>Paso a paso</h3>
+        <p>Cada movimiento se explica a cámara lenta y desde dos ángulos.</p>
+      </article>
+      <article class="card">
+        <h3>Comunidad</h3>
+        <p>Comparte tus avances y recibe consejos de los profesores.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="planes" class="seccion">
+    <h2>Planes</h2>
+    <div class="grid">
+      <article class="plan">
+        <h3>Mensual</h3>
+        <p class="precio">RD$ 450<small>/mes</small></p>
+        <p>Todas las clases. Cancela cuando quieras.</p>
+      </article>
+      <article class="plan popular">
+        <h3>Anual</h3>
+        <p class="precio">RD$ 3,900<small>/año</small></p>
+        <p>Ahorras 28%. Incluye clases en vivo.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="unete" class="seccion final">
+    <h2>¿Lista o listo para tu primer paso?</h2>
+    <form id="registro" class="registro">
+      <label for="email" class="oculto">Correo electrónico</label>
+      <input type="email" id="email" placeholder="tu@correo.com" required>
+      <button class="btn">Quiero mi prueba</button>
+    </form>
+    <p id="mensaje" class="mensaje"></p>
+  </section>
+</main>
+
+<footer class="pie">
+  <p>&copy; 2026 Ritmo · Hecho con HTML, CSS y JavaScript</p>
+</footer>
+
+<style>
+  /* ===== 1. Variables ===== */
+  :root {
+    --tinta: #1b1530;
+    --acento: #ff5a3c;
+    --suave: #fff1ec;
+    --gris: #6b6680;
+    --radio: 16px;
+  }
+
+  /* ===== 2. Base ===== */
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; color: var(--tinta); line-height: 1.6; }
+  h1, h2, h3 { line-height: 1.15; margin: 0 0 .5em; }
+  .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .btn {
+    display: inline-block; background: var(--acento); color: white; border: 0;
+    padding: 14px 26px; border-radius: 99px; font-weight: 700; font-size: 1rem;
+    text-decoration: none; cursor: pointer; transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgb(255 90 60 / 35%); }
+
+  /* ===== 3. Cabecera (Flexbox) ===== */
+  .cabecera {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    gap: 12px; padding: 16px 20px; border-bottom: 1px solid #eee;
+  }
+  .logo { font-size: 1.5rem; font-weight: 800; color: var(--tinta); text-decoration: none; }
+  .logo span { color: var(--acento); }
+  .menu-btn { background: none; border: 1px solid #ccc; border-radius: 8px; padding: 6px 12px; }
+  .nav { display: none; flex-direction: column; width: 100%; gap: 10px; }
+  .nav.abierto { display: flex; }
+  .nav a { color: var(--tinta); text-decoration: none; }
+  .nav-cta { color: var(--acento) !important; font-weight: 700; }
+
+  /* ===== 4. Hero ===== */
+  .hero { padding: 56px 20px; background: var(--suave); }
+  .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: .8rem; color: var(--acento); font-weight: 700; }
+  .hero h1 { font-size: clamp(2rem, 6vw, 3.8rem); max-width: 14em; }
+  .sub { font-size: 1.15rem; color: var(--gris); max-width: 34em; margin-bottom: 1.5em; }
+
+  /* ===== 5. Secciones y tarjetas (Grid) ===== */
+  .seccion { padding: 56px 20px; max-width: 1100px; margin: 0 auto; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; }
+  .card, .plan { padding: 24px; border-radius: var(--radio); border: 1px solid #eee; }
+  .card p, .plan p { color: var(--gris); margin: 0; }
+  .precio { font-size: 2rem; font-weight: 800; color: var(--tinta) !important; }
+  .precio small { font-size: 1rem; color: var(--gris); }
+  .popular { border: 2px solid var(--acento); background: var(--suave); }
+
+  /* ===== 6. Llamada final ===== */
+  .final { text-align: center; }
+  .registro { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .registro input { flex: 1 1 220px; max-width: 320px; padding: 14px 18px; border-radius: 99px; border: 1px solid #ccc; font-size: 1rem; }
+  .mensaje { font-weight: 700; color: #18794e; min-height: 1.6em; }
+  .pie { text-align: center; padding: 24px; color: var(--gris); border-top: 1px solid #eee; }
+
+  /* ===== 7. Responsive: desde 720px ===== */
+  @media (min-width: 720px) {
+    .menu-btn { display: none; }
+    .nav { display: flex; flex-direction: row; width: auto; gap: 24px; }
+    .hero { padding: 96px 48px; }
+  }
+</style>
+
+<script>
+  // Menú en el móvil
+  const menuBtn = document.querySelector('#menuBtn');
+  const nav = document.querySelector('#nav');
+  menuBtn.addEventListener('click', function () {
+    const abierto = nav.classList.toggle('abierto');
+    menuBtn.setAttribute('aria-expanded', abierto);
+  });
+
+  // Formulario de registro
+  document.querySelector('#registro').addEventListener('submit', function (e) {
+    e.preventDefault();
+    const correo = document.querySelector('#email').value;
+    document.querySelector('#mensaje').textContent = '¡Listo! Enviamos tu acceso a ' + correo;
+    e.target.reset();
+  });
+<\/script>`,
+  challenge: `<p>Convierte esta landing en la tuya:</p>
+<ol><li>Cambia ${k('--acento')} y ${k('--tinta')} por los colores de tu propia idea de negocio.</li><li>Reescribe el hero: qué ofreces y para quién, en una frase.</li>
+<li>Añade una sección de testimonios con Grid.</li><li>Prueba la vista "Móvil" y abre el menú.</li><li>Copia el código y publícalo en Netlify Drop.</li></ol>`,
+  quiz: { q: 'En la landing, ¿por qué las tarjetas pasan de 3 columnas a 1 sin ninguna media query?', opts: ['Por flex-wrap en la cabecera', 'Por repeat(auto-fit, minmax(230px, 1fr)) en .grid', 'Por la etiqueta viewport'], a: 1,
+    why: 'auto-fit con minmax crea tantas columnas de al menos 230px como quepan. Cuando no caben, Grid las coloca en menos columnas automáticamente.' }
+}
+];
+
+/* ===== Estado (se guarda en este navegador) ===== */
+const store = {
+  get(key, fallback) { try { const v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); } catch (e) { return fallback; } },
+  set(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} },
+  del(key) { try { localStorage.removeItem(key); } catch (e) {} }
+};
+let done = new Set(store.get('aula-done', []));
+let current = 0;
+let previewSize = store.get('aula-size', 'full');
+let runTimer = null;
+
+const $ = s => document.querySelector(s);
+
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+/* ===== Barra lateral ===== */
+function renderNav() {
+  const nav = $('#nav');
+  let html = ''; let lastMod = null;
+  LESSONS.forEach((l, i) => {
+    if (l.mod !== lastMod) {
+      if (lastMod !== null) html += '</div>';
+      html += '<div style="--mc:' + MODS[l.mod].color + '"><p class="mod-title">' + MODS[l.mod].name + '</p>';
+      lastMod = l.mod;
+    }
+    html += '<button class="lesson-link' + (done.has(i) ? ' done' : '') + '" data-i="' + i + '" aria-current="' + (i === current) + '">' +
+      '<span class="num">' + String(i + 1).padStart(2, '0') + '</span><span>' + l.title + '</span><span class="check" aria-label="' + (done.has(i) ? 'completada' : 'pendiente') + '"></span></button>';
+  });
+  html += '</div>';
+  nav.innerHTML = html;
+  nav.querySelectorAll('.lesson-link').forEach(b => b.addEventListener('click', () => {
+    go(+b.dataset.i);
+    $('#side').classList.remove('open');
+    $('#menuToggle').setAttribute('aria-expanded', 'false');
+  }));
+  const n = done.size;
+  $('#progText').textContent = n + ' de ' + LESSONS.length + ' completadas';
+  $('#progBar').style.width = (n / LESSONS.length * 100) + '%';
+}
+
+/* ===== Lección ===== */
+function renderLesson() {
+  const l = LESSONS[current];
+  const m = MODS[l.mod];
+  const saved = store.get('aula-code-' + current, null);
+  const root = $('#lesson');
+  root.style.setProperty('--mc', m.color);
+  root.innerHTML = `
+    <header class="lesson-head">
+      <div class="eyebrow"><span class="tag">Lección ${current + 1} de ${LESSONS.length}</span><span>${m.name}</span><span>· ${l.time}</span></div>
+      <h2>${l.title}</h2>
+      <p class="lead">${esc(l.lead)}</p>
+    </header>
+
+    <article class="theory">${l.theory}</article>
+
+    <section class="keys"><h3>Para recordar</h3><ul>${l.keys.map(x => '<li><span>' + x + '</span></li>').join('')}</ul></section>
+
+    <section class="lab" aria-labelledby="labTitle">
+      <div class="lab-head">
+        <div><h3 id="labTitle">Practica</h3><p>Edita el código: la vista previa se actualiza sola. Tus cambios se guardan en este navegador.</p></div>
+      </div>
+      <div class="lab-grid">
+        <div class="pane editor">
+          <div class="pane-bar">
+            <span class="file">${esc(m.file)}</span>
+            <div class="tools">
+              <button class="tbtn" id="copyBtn">Copiar</button>
+              <button class="tbtn" id="resetBtn">Restablecer</button>
+              <button class="tbtn primary" id="runBtn">Ejecutar ▸</button>
+            </div>
+          </div>
+          <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Editor de código">${esc(saved !== null ? saved : l.code)}</textarea>
+        </div>
+        <div class="pane browser">
+          <div class="pane-bar">
+            <div class="dots"><i></i><i></i><i></i></div>
+            <div class="url">localhost:5500/leccion-${current + 1}.html</div>
+            <div class="sizes" role="group" aria-label="Ancho de la vista previa">
+              <button data-s="narrow">Móvil</button><button data-s="mid">Tablet</button><button data-s="full">Completo</button>
+            </div>
+          </div>
+          <div class="stage" id="stage"><iframe id="preview" title="Vista previa del código" sandbox="allow-scripts"></iframe></div>
+        </div>
+      </div>
+      <p class="hint">Consejo: la tecla Tab inserta dos espacios. ${saved !== null ? 'Estás viendo tu versión guardada; pulsa Restablecer para volver al original.' : ''}</p>
+      <div class="challenge"><span class="badge">Reto</span><div>${l.challenge}</div></div>
+    </section>
+
+    <section class="quiz" aria-labelledby="quizTitle">
+      <h3 id="quizTitle">Comprueba lo aprendido</h3>
+      <p class="q">${esc(l.quiz.q)}</p>
+      <div class="opts">${l.quiz.opts.map((o, i) => '<button class="opt" data-o="' + i + '"><span class="l">' + 'ABC'[i] + '</span><span>' + esc(o) + '</span></button>').join('')}</div>
+      <div class="why" id="why" hidden></div>
+    </section>
+
+    <footer class="foot">
+      <button class="btn" id="prevBtn" ${current === 0 ? 'disabled' : ''}>← Anterior</button>
+      <div class="mid"><button class="btn donebtn" id="doneBtn" aria-pressed="${done.has(current)}">${done.has(current) ? '✓ Completada' : 'Marcar como completada'}</button></div>
+      <button class="btn primary" id="nextBtn" ${current === LESSONS.length - 1 ? 'disabled' : ''}>Siguiente →</button>
+    </footer>`;
+
+  // Editor
+  const ta = $('#code');
+  ta.addEventListener('input', () => {
+    store.set('aula-code-' + current, ta.value);
+    clearTimeout(runTimer); runTimer = setTimeout(run, 450);
+  });
+  ta.addEventListener('keydown', e => {
+    if (e.key === 'Tab' && !e.shiftKey) {
+      e.preventDefault();
+      const s = ta.selectionStart, en = ta.selectionEnd;
+      ta.value = ta.value.slice(0, s) + '  ' + ta.value.slice(en);
+      ta.selectionStart = ta.selectionEnd = s + 2;
+      ta.dispatchEvent(new Event('input'));
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); run(); }
+  });
+  $('#runBtn').addEventListener('click', run);
+  $('#resetBtn').addEventListener('click', () => {
+    ta.value = l.code; store.del('aula-code-' + current); run(); toast('Código original restaurado');
+  });
+  $('#copyBtn').addEventListener('click', () => {
+    const fallback = () => { ta.focus(); ta.select(); toast('Seleccionado: pulsa Ctrl+C para copiar'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(ta.value).then(() => toast('Código copiado'), fallback);
+    } else fallback();
+  });
+
+  // Tamaños de la vista previa
+  document.querySelectorAll('.sizes button').forEach(b => {
+    b.addEventListener('click', () => { previewSize = b.dataset.s; store.set('aula-size', previewSize); applySize(); });
+  });
+  applySize();
+
+  // Repaso
+  document.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
+    const pick = +b.dataset.o, ok = pick === l.quiz.a;
+    document.querySelectorAll('.opt').forEach((x, i) => {
+      x.disabled = true;
+      if (i === l.quiz.a) x.classList.add('right');
+      else if (i === pick) x.classList.add('wrong');
+    });
+    const why = $('#why');
+    why.innerHTML = '<strong>' + (ok ? '¡Correcto!' : 'No exactamente.') + '</strong>' + esc(l.quiz.why);
+    why.hidden = false;
+    if (ok && !done.has(current)) { setDone(true); toast('Lección completada'); }
+  }));
+
+  $('#prevBtn').addEventListener('click', () => go(current - 1));
+  $('#nextBtn').addEventListener('click', () => go(current + 1));
+  $('#doneBtn').addEventListener('click', () => setDone(!done.has(current)));
+
+  run();
+}
+
+function applySize() {
+  const st = $('#stage'); if (!st) return;
+  st.classList.remove('narrow', 'mid');
+  if (previewSize !== 'full') st.classList.add(previewSize);
+  document.querySelectorAll('.sizes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === previewSize));
+}
+
+function run() {
+  const f = $('#preview'); if (!f) return;
+  f.srcdoc = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' + $('#code').value;
+}
+
+function setDone(v) {
+  if (v) done.add(current); else done.delete(current);
+  store.set('aula-done', [...done]);
+  const b = $('#doneBtn');
+  b.setAttribute('aria-pressed', v);
+  b.textContent = v ? '✓ Completada' : 'Marcar como completada';
+  renderNav();
+}
+
+function go(i) {
+  if (i < 0 || i >= LESSONS.length) return;
+  current = i;
+  if (location.hash !== '#leccion-' + (i + 1)) history.replaceState(null, '', '#leccion-' + (i + 1));
+  store.set('aula-last', i);
+  renderNav(); renderLesson();
+  window.scrollTo({ top: 0 });
+}
+
+function fromHash() {
+  const m = /^#leccion-(\d+)$/.exec(location.hash);
+  if (m) { const n = +m[1] - 1; if (n >= 0 && n < LESSONS.length) return n; }
+  return null;
+}
+
+$('#menuToggle').addEventListener('click', () => {
+  const open = $('#side').classList.toggle('open');
+  $('#menuToggle').setAttribute('aria-expanded', open);
+  $('#menuToggle').textContent = open ? 'Ocultar lecciones' : 'Ver todas las lecciones';
+});
+window.addEventListener('hashchange', () => { const n = fromHash(); if (n !== null && n !== current) go(n); });
+
+const startAt = fromHash();
+go(startAt !== null ? startAt : Math.min(Math.max(+store.get('aula-last', 0) || 0, 0), LESSONS.length - 1));
+</script>
+
+</body></html>
